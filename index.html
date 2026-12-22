@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rive クリスマスツリー講座</title>
+<meta name="claude:search" content="ゼロから学ぶ Rive エディターの日本語チュートリアル。全10レッスンで、Rive Editor を使って光の輪のアニメーションが付いたクリスマスツリーを作ります。各レッスンで1つの機能を学びます：シェイプ、ペンツールのパス、グラデーション、グループ、ストロークとフェザー、クリッピング、キーフレーム、パスのトリム、複数レイヤーのステートマシン。各レッスンの最後にエディターから .riv ファイルを書き出してアップロードすると、ページがブラウザ内でファイルを解析して自動で合否を判定し、合格すると次のレッスンが解放されます。冒頭では完成したツリーのアニメーションが再生されます。深緑の夜をイメージした配色で、各レッスンの参考スクリーンショットと正確な数値表付き。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c2117;--band:#10291d;--panel:#163625;--line:#24503a;--ink:#f2f6f1;--muted:#a8c2b3;--red:#ff5d4f;--gold:#ffd34d;--ok:#7ee0a0;--code:#07150e}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:900}
+h3{font-size:19px;margin-top:1.6em}
+p{margin:.6em 0}
+code,kbd{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;background:#0004;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:2px}
+b.ui{background:#ffffff14;border-radius:4px;padding:0 5px;font-weight:600;white-space:nowrap}
+button{font:600 16px "Noto Sans JP",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--red);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+.scroll{overflow-x:auto}
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid #fff4}
+
+.hero{background:radial-gradient(120% 90% at 70% 20%,#1c4a33 0%,var(--bg) 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p.lead{font-size:18px;color:var(--muted);max-width:34em}
+.stage{position:relative;width:100%;max-width:440px;aspect-ratio:5/6;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px #000a;background:#0a1222}
+.stage img,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage canvas{visibility:hidden}
+.stage.live canvas{visibility:visible}
+.stage.live img{visibility:hidden}
+.stage #replay{position:absolute;right:12px;bottom:12px;background:#0c2117cc;font-size:14px;min-height:40px;padding:8px 14px}
+.meter{margin:22px 0 18px;max-width:440px}
+.meter .bar{height:12px;border-radius:99px;background:var(--panel);overflow:hidden}
+.meter .fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:0;transition:width .4s}
+.meter .lbl{font-size:14px;color:var(--muted);margin-top:6px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.stage{max-width:300px}}
+
+.track{background:var(--band);border-block:1px solid var(--line);padding-block:18px}
+.track ol{list-style:none;margin:0 auto;padding:0 max(5vw,16px);display:flex;gap:12px;overflow-x:auto;max-width:1280px}
+.track li{flex:none}
+.track a{display:block;width:108px;text-decoration:none;color:var(--ink);border-radius:12px;padding:6px;border:2px solid transparent}
+.track a img{width:96px;height:115px;object-fit:cover;border-radius:8px;display:block}
+.track a span{display:block;font-size:13px;line-height:1.3;margin-top:6px}
+.track a.cur{border-color:var(--gold)}
+.track a.locked img{filter:grayscale(1) brightness(.35)}
+.track a.locked span{color:var(--muted)}
+.track a.done span::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+.lesson{display:none}
+.lesson.on{display:block}
+.lesson .head{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:28px;align-items:start}
+.lesson .head img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.lesson .head figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.kicker{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:6px}
+.ui-shot{margin:22px 0 26px}
+.ui-shot .shot{position:relative}
+.ui-shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-sizing:border-box}
+.ui-shot .mk{position:absolute;border:2px solid var(--gold);border-radius:6px;box-shadow:0 0 0 2px rgba(0,0,0,.45);box-sizing:border-box;pointer-events:none}
+.ui-shot .mk b{position:absolute;left:-11px;top:-11px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:var(--gold);color:#1a1300;font:700 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.ui-shot figcaption{margin-top:10px;font-size:15px;color:var(--muted)}
+.ui-shot figcaption strong{color:var(--ink);display:block;margin-bottom:4px}
+.mk-legend{margin:0;padding-left:0;list-style:none;counter-reset:mk;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 18px}
+.mk-legend li{counter-increment:mk;display:flex;gap:8px;align-items:baseline}
+.mk-legend li::before{content:counter(mk);flex:none;width:20px;height:20px;border-radius:10px;background:var(--gold);color:#1a1300;font:700 12px/20px system-ui,sans-serif;text-align:center}
+.hier{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.5;overflow-x:auto}
+.kicker .time{display:inline-block;margin-left:10px;padding:1px 10px;border:1px solid currentColor;border-radius:999px;font-size:13px;font-weight:600}
+.track a span small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.total-time{font-size:15px;color:var(--muted);margin:-4px 0 16px}
+.learn{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.learn li{background:var(--panel);border-radius:99px;padding:4px 12px;font-size:14px}
+.body{max-width:860px}
+.tip{border-left:4px solid var(--red);background:#ff5d4f14;padding:10px 14px;border-radius:0 8px 8px 0;margin:1em 0}
+.note{border-left:4px solid var(--gold);background:#ffd34d12;padding:10px 14px;border-radius:0 8px 8px 0;margin:1em 0}
+ol.steps{padding-left:1.4em}
+ol.steps li{margin:.55em 0}
+@media(max-width:760px){.lesson .head{grid-template-columns:1fr}.lesson .head figure{max-width:220px;margin:0}}
+
+.check{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);margin-top:28px;max-width:860px}
+.check h3{margin-top:0}
+.check label{display:block;font-weight:500;margin:14px 0 6px}
+.check input[type=file]{font-size:16px;color:var(--muted);max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+ul.res{list-style:none;padding:0;margin:16px 0 0}
+ul.res li{padding:5px 0 5px 28px;position:relative}
+ul.res li::before{position:absolute;left:0;font-weight:700}
+ul.res li.y::before{content:"✓";color:var(--ok)}
+ul.res li.n::before{content:"✗";color:var(--red)}
+.verdict{font-weight:700;margin-top:10px}
+.verdict.y{color:var(--ok)}.verdict.n{color:var(--red)}
+.manual{margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
+.manual label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0}
+.manual input{width:22px;height:22px;flex:none;margin-top:3px}
+details.found{margin-top:14px;color:var(--muted);font-size:14px}
+details.found summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.lockmsg{background:var(--panel);border-radius:16px;padding:28px;max-width:640px;margin-top:20px}
+.done-band{background:linear-gradient(180deg,var(--band),var(--bg))}
+footer{color:var(--muted);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>ゼロから始める、Rive エディターで光るクリスマスツリー作り</h1>
+      <p class="lead">全10レッスン、1レッスンにつきエディターの機能を1つ学びます。各レッスンの最後にエディターから .riv ファイルを書き出してページに提出すると、ファイル内のオブジェクトとアニメーションを読み取って項目ごとにチェックします。すべて合格すれば、右のツリーとまったく同じファイルが完成します。光の輪が1本ずつ描かれ、それに合わせてツリーが浮かび上がり、最後に星が飛び出し、光の粒がツリーの周りを回り続けます。</p>
+      <p class="total-time">所要時間の目安：全10レッスンで合計 約4〜5時間（1レッスン15〜45分）。初めて Rive を触る人が、手順を読み、作業し、書き出してチェックするまでの時間です。何日かに分けて進めても大丈夫です。</p>
+      <div class="meter"><div class="bar"><div class="fill" id="meterFill"></div></div><div class="lbl" id="meterLbl">合格 0 / 10 レッスン</div></div>
+      <button id="go">続きから始める</button>
+    </div>
+    <figure class="stage">
+      <img id="heroImg" src="shots/L09.png" alt="完成形：濃紺の夜空の下、オーナメントで飾られたクリスマスツリー。金色の光の輪が3本取り巻き、頂上に光る五芒星">
+      <canvas id="heroCv" width="500" height="600" role="img" aria-label="完成形のアニメーション：光の輪が描かれ、ツリーが浮かび上がり、星が飛び出す"></canvas>
+      <button id="replay" class="ghost" hidden>もう一度再生</button>
+    </figure>
+  </div>
+</header>
+
+<nav class="track" aria-label="レッスン一覧"><ol id="track"></ol></nav>
+
+<main class="band"><div class="wrap" id="lessons">
+
+<!-- ============ Lesson 0 ============ -->
+<section class="lesson" data-i="0" id="lesson-0">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 0 · 準備<span class="time">目安 約15分</span></div>
+      <h2>エディターを開き、アートボードを作り、書き出し方を覚える</h2>
+      <p>Rive エディターはオンラインのデザイン・アニメーションツールで、Web 版とデスクトップ版の機能は同じです。このチュートリアルはすべて<strong>同じ1つのファイル</strong>でレッスンを進め、各レッスンの最後に .riv を1回書き出してページでチェックします。</p>
+      <ul class="learn"><li>画面の4つのエリア</li><li>新規ファイルとアートボード</li><li>Inspector での正確な数値入力</li><li>.riv の書き出し</li></ul>
+    </div>
+    <figure><img src="shots/L00.png" alt="空の 500×600 のダークグレーのアートボード"><figcaption>このレッスンの完成形：空のアートボード</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>1. 登録してエディターを開く</h3>
+    <p><a href="https://rive.app">rive.app</a> で無料アカウントを登録し、ログインしてエディターに入ります（Web 版で十分です。デスクトップ版をインストールしても構いません）。無料アカウントでも .riv を書き出せます。書き出したファイルは再生時に最初に Rive のスプラッシュ画面が表示されますが、チェックには影響しません。</p>
+    <div class="note">このチュートリアルではエディターの英語 UI の名前をそのまま使います。ボタンやパネルの名前は英語表記のまま探してください。</div>
+
+    <h3>2. 画面を知る</h3>
+    <ul>
+      <li><strong>Toolbar（上部のツールバー）</strong>：左端が Editor menu、中央に各種作成ツール、右側に <b class="ui">Publish</b> ボタンと <b class="ui">Design / Animate</b> のモード切り替えがあります（<kbd>Tab</kbd> でも切り替え可能）。</li>
+      <li><strong>Hierarchy（左の階層パネル）</strong>：アートボード内のすべてのオブジェクトを一覧表示します。<kbd>Ctrl</kbd>+<kbd>1</kbd> で開きます。</li>
+      <li><strong>Stage（中央のステージ）</strong>：絵を描く場所です。</li>
+      <li><strong>Inspector（右のインスペクター）</strong>：オブジェクトを選択すると、位置・サイズ・色などの数値をここで正確に入力できます。<strong>このチュートリアルの数値はすべてここで入力します</strong>。そうすることで参考作品とまったく同じものが作れます。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/overview.jpg" alt="Rive エディターの全体画面。上にツールバー、左に Hierarchy、中央に Stage、右に Inspector" loading="lazy"><span class="mk" style="left:0.57%;top:5.18%;width:2.67%;height:3.05%"><b>1</b></span><span class="mk" style="left:3.62%;top:4.88%;width:34.80%;height:3.66%"><b>2</b></span><span class="mk" style="left:72.64%;top:5.18%;width:4.77%;height:3.05%"><b>3</b></span><span class="mk" style="left:81.79%;top:5.18%;width:17.73%;height:3.05%"><b>4</b></span><span class="mk" style="left:0.00%;top:9.45%;width:18.78%;height:76.98%"><b>5</b></span><span class="mk" style="left:18.88%;top:9.45%;width:61.77%;height:86.89%"><b>6</b></span><span class="mk" style="left:80.84%;top:9.45%;width:19.07%;height:89.94%"><b>7</b></span><span class="mk" style="left:0.00%;top:93.29%;width:18.78%;height:3.35%"><b>8</b></span></div><figcaption><strong>エディターの画面構成</strong><ol class="mk-legend"><li>Editor menu（書き出しなどのメニュー）</li><li>作成ツール（選択・レイアウト・ペン/シェイプ・テキストなど）</li><li>Publish（.riv の書き出し）</li><li>Design / Animate の切り替え</li><li>Hierarchy（オブジェクトの一覧と重なり順）</li><li>Stage（アートボードを描く場所）</li><li>Inspector（位置・サイズ・色などの数値）</li><li>Animations パネル（レッスン 7 から使います）</li></ol></figcaption></figure>
+<h3>3. ファイルとアートボードを作る</h3>
+    <ol class="steps">
+      <li>ファイルブラウザ右上の <b class="ui">New File</b> をクリックします。「Describe what you want to make」という AI のプロンプト入力欄が出たら、何も入力せず右下の <b class="ui">Create blank</b> をクリックして空のファイルを作ります。</li>
+      <li>ステージ中央に「Create an artboard to get started」と表示されるので、<b class="ui">W</b> に <code>500</code>、<b class="ui">H</b> に <code>600</code> を入力して <b class="ui">Create Artboard</b> をクリックします。アートボードが小さく表示されたら、ステージ右上の倍率表示 → <b class="ui">Zoom to Fit</b>（<kbd>F</kbd>）で画面に合わせます。</li>
+      <li>ステージ上のアートボード左上にある名前をダブルクリックし、<code>Christmas Tree</code> に変更します。</li>
+      <li>アートボードの名前をクリックしてアートボードを選択し、Inspector の Transform（サイズ）と Fill（背景色）を確認します。サイズが違っていたらここで 500 × 600 に直します。</li>
+    </ol>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/newfile.jpg" alt="New File を押すと表示される、作りたいものを説明する入力欄のダイアログ" loading="lazy"><span class="mk" style="left:93.42%;top:4.88%;width:6.10%;height:3.66%"><b>1</b></span><span class="mk" style="left:32.03%;top:33.84%;width:35.84%;height:14.63%"><b>2</b></span><span class="mk" style="left:59.87%;top:67.68%;width:8.01%;height:3.35%"><b>3</b></span></div><figcaption><strong>New File を押したときの画面（背景は省略）</strong><ol class="mk-legend"><li>New File</li><li>AI へのプロンプト入力欄（今回は使いません）</li><li>Create blank（空のファイルを作る）</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/artboard_create.jpg" alt="空のファイルの中央に表示される、アートボードのサイズ入力欄と Create Artboard ボタン" loading="lazy"><span class="mk" style="left:40.80%;top:52.74%;width:17.92%;height:3.35%"><b>1</b></span><span class="mk" style="left:40.80%;top:57.62%;width:17.92%;height:3.35%"><b>2</b></span></div><figcaption><strong>アートボードの作成</strong><ol class="mk-legend"><li>W（幅）と H（高さ）</li><li>Create Artboard</li></ol></figcaption></figure>
+<h3>4. .riv を書き出す</h3>
+    <p>方法は2つあり、結果は同じです。</p>
+    <ul>
+      <li>ツールバー右側の <b class="ui">Publish</b> → <b class="ui">To .riv</b> をクリックし、ダイアログで <b class="ui">Export your Rive file</b> をクリックします。</li>
+      <li>または <b class="ui">Editor menu</b> → <b class="ui">Export</b> → <b class="ui">For Runtime</b>。</li>
+    </ul>
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/publish.jpg" alt="ツールバー右側の Publish ボタンを押して開いたメニュー" loading="lazy"><span class="mk" style="left:72.64%;top:5.18%;width:4.77%;height:3.05%"><b>1</b></span><span class="mk" style="left:72.93%;top:10.98%;width:13.35%;height:2.74%"><b>2</b></span></div><figcaption><strong>Publish メニュー</strong><ol class="mk-legend"><li>Publish</li><li>To .riv</li></ol></figcaption></figure>
+<p>ブラウザが .riv ファイルをダウンロードするので、下のチェック欄に提出してください。</p>
+  </div>
+</section>
+
+<!-- ============ Lesson 1 ============ -->
+<section class="lesson" data-i="1" id="lesson-1">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 1 · シェイプと色<span class="time">目安 約25分</span></div>
+      <h2>夜空・雪原・幹・星を描く</h2>
+      <p>エディター付属のシェイプツールで描き、Inspector で位置・サイズ・色を正確な値に変更します。</p>
+      <ul class="learn"><li>Rectangle / Ellipse / Star ツール</li><li>Position と Size</li><li>Fill とカラーピッカー</li><li>Hierarchy の描画順</li></ul>
+    </div>
+    <figure><img src="shots/L01.png" alt="濃紺の夜空、下部に白い雪原の楕円と茶色の幹、白い小さな星が散らばっている"><figcaption>このレッスンの完成形</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>シェイプツール</strong>はツールバーの <b class="ui">Create Tools</b> メニューにあります。長方形は <kbd>R</kbd>、楕円は <kbd>O</kbd>。多角形と星形にはショートカットがないのでメニューから選びます。ツールを選んでアートボード上をドラッグすると描けます。</li>
+      <li><strong>座標</strong>：原点はアートボードの左上で、X は右向き、<strong>Y は下向き</strong>です。Inspector の Transform にある <b class="ui">Position</b> はシェイプの中心位置、Size（Rectangle Path / Ellipse Path の欄）は幅と高さです。</li>
+      <li><strong>色</strong>：シェイプを選び、Inspector の <b class="ui">Fills and Strokes</b> で色の四角をクリックするとカラーピッカーが開きます。種類を <b class="ui">Solid</b>（単色）にし、Hex 欄に色を入力し、<b class="ui">A</b> の値で色の不透明度を調整します。</li>
+      <li><strong>不透明度は2種類</strong>：シェイプ全体の不透明度（Opacity）は、Inspector の <b class="ui">Blend</b> 欄で <code>Normal</code> の右にある <code>100%</code> です。塗りも線もまとめて透けます。<b class="ui">Fills and Strokes</b> の Fill の行にある <code>100%</code> は、その色だけの不透明度です。このレッスンの表の「色 / 不透明度」は、色のほうの値です。</li>
+      <li><strong>描画順</strong>：<strong>Hierarchy で上にあるオブジェクトほど手前に描かれます</strong>。ドラッグで順番を変えられます。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/shapes_menu.jpg" alt="ツールバーのペンアイコン横の▼を押して開いたメニュー。Pen、Rectangle、Ellipse、Triangle、Polygon、Star などが並ぶ" loading="lazy"><span class="mk" style="left:16.40%;top:5.18%;width:1.53%;height:3.05%"><b>1</b></span><span class="mk" style="left:14.87%;top:29.88%;width:12.01%;height:17.07%"><b>2</b></span><span class="mk" style="left:14.87%;top:10.98%;width:12.01%;height:3.05%"><b>3</b></span></div><figcaption><strong>ペン・シェイプツールのメニュー</strong><ol class="mk-legend"><li>▼ を押してメニューを開く</li><li>Rectangle / Ellipse / Triangle / Polygon / Star</li><li>Pen（レッスン 2 で使います）</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/rect_inspector.jpg" alt="長方形を選択した状態。右の Inspector に Position、Rectangle Path、Fills and Strokes が表示されている" loading="lazy"><span class="mk" style="left:0.00%;top:16.16%;width:18.78%;height:3.05%"><b>1</b></span><span class="mk" style="left:81.03%;top:10.67%;width:18.59%;height:3.05%"><b>2</b></span><span class="mk" style="left:81.03%;top:34.76%;width:18.59%;height:9.76%"><b>3</b></span><span class="mk" style="left:81.03%;top:68.75%;width:18.59%;height:3.05%"><b>4</b></span><span class="mk" style="left:81.03%;top:48.48%;width:18.59%;height:3.05%"><b>5</b></span></div><figcaption><strong>長方形を選んだときの Inspector</strong><ol class="mk-legend"><li>Hierarchy の行（ダブルクリックで名前を変更）</li><li>Position（X, Y）</li><li>Size / Origin / Corner（角丸）</li><li>Fill の行（色の四角をクリックでカラーピッカー）</li><li>Blend の 100%（シェイプ全体の不透明度）</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/picker_solid.jpg" alt="Fill の色の四角を押して開いたカラーピッカー" loading="lazy"><span class="mk" style="left:63.87%;top:61.28%;width:5.72%;height:3.05%"><b>1</b></span><span class="mk" style="left:63.68%;top:64.94%;width:16.97%;height:22.26%"><b>2</b></span><span class="mk" style="left:64.06%;top:95.12%;width:8.58%;height:2.74%"><b>3</b></span><span class="mk" style="left:75.31%;top:95.12%;width:4.96%;height:2.74%"><b>4</b></span></div><figcaption><strong>カラーピッカー</strong><ol class="mk-legend"><li>種類（Solid / Linear / Radial など）</li><li>色を選ぶエリアと色相スライダー</li><li>Hex（色コードを入力）</li><li>A（不透明度）</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li><strong>夜空</strong>：アートボードを選び、Fill を Solid、色を <span class="sw" style="background:#14253F"></span><code>14253F</code> にします。</li>
+      <li><strong>幹</strong>：Rectangle で長方形を描き、名前を <code>Trunk</code> に変更。Position <code>250, 483</code>、Size <code>38 × 48</code>、角丸 Corner <code>4</code>、色 <span class="sw" style="background:#6B4426"></span><code>6B4426</code>。</li>
+      <li><strong>雪原</strong>：Ellipse で楕円を描き、名前を <code>Snow</code> に変更。Position <code>250, 510</code>、Size <code>360 × 44</code>、色 <span class="sw" style="background:#E6EEF8"></span><code>E6EEF8</code>。</li>
+      <li>Hierarchy で Trunk を Snow の<strong>上</strong>にドラッグし、幹が雪原の手前に来るようにします。</li>
+      <li><strong>背景の星</strong>：8個描き、Hierarchy の一番下に置きます。星形は Inspector で Points <code>4</code>、Inner radius <code>35%</code>（小数で表示される場合は 0.35）にします。Inner radius は、<b class="ui">Radius</b> 欄に2つある入力欄の<strong>2つ目（% のほう）</strong>です。1つ目は角の丸みなので、ここでは変えません。</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>名前</th><th>Position</th><th>形と Size</th><th>色 / 不透明度</th></tr></thead>
+      <tbody>
+        <tr><td>BgStar 1</td><td>60, 70</td><td>Star 10 × 10</td><td>FFFFFF / 100%</td></tr>
+        <tr><td>BgStar 2</td><td>430, 60</td><td>Star 8 × 8</td><td>FFFFFF / 87%</td></tr>
+        <tr><td>BgStar 3</td><td>120, 160</td><td>Ellipse 3 × 3</td><td>FFFFFF / 80%</td></tr>
+        <tr><td>BgStar 4</td><td>400, 170</td><td>Star 12 × 12</td><td>FFFFFF / 100%</td></tr>
+        <tr><td>BgStar 5</td><td>40, 300</td><td>Ellipse 3 × 3</td><td>FFFFFF / 73%</td></tr>
+        <tr><td>BgStar 6</td><td>465, 330</td><td>Ellipse 3 × 3</td><td>FFFFFF / 73%</td></tr>
+        <tr><td>BgStar 7</td><td>80, 440</td><td>Star 9 × 9</td><td>FFFFFF / 100%</td></tr>
+        <tr><td>BgStar 8</td><td>330, 40</td><td>Ellipse 3 × 3</td><td>FFFFFF / 80%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip">名前は必ず表のとおりに付けてください。レッスン 9 で BgStar 1・4・7 を点滅させるとき、Hierarchy で名前を見て探します。Rive は書き出し時に名前を含めないので、チェックでは名前ではなく位置と形を見ます。星形は Points と Inner radius を先に変えてから複製してください（初期値のままだと五芒星になります）。1つ描いたら <kbd>Ctrl</kbd>+<kbd>D</kbd> で複製して数値を変えると、毎回描き直すより速いです。</div>
+  </div>
+</section>
+
+<!-- ============ Lesson 2 ============ -->
+<section class="lesson" data-i="2" id="lesson-2">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 2 · ペンツールと頂点<span class="time">目安 約30分</span></div>
+      <h2>ペンで3段の枝葉を描く</h2>
+      <p>付属のシェイプには「底辺がとても広い三角形」がありません。そんなときはペンツールで自分のパスを打ち、頂点編集で各点を正確な座標にします。</p>
+      <ul class="learn"><li>Pen ツール</li><li>パスを閉じる</li><li>頂点編集と角丸</li></ul>
+    </div>
+    <figure><img src="shots/L02.png" alt="雪原の上に、緑の三角形を3段重ねたツリー"><figcaption>このレッスンの完成形</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>パスを描く</strong>：<kbd>P</kbd> でペンを選び、アートボード上をクリックすると角の頂点が置かれます（押したままドラッグすると曲線ハンドルが出ますが、このレッスンでは使いません）。最後に<strong>最初の点をクリック</strong>してパスを閉じます。</li>
+      <li><strong>頂点を編集する</strong>：パスを選んで <kbd>Enter</kbd>（またはパスをダブルクリック）で頂点編集モードに入ります。頂点を選ぶと、Inspector にその <b class="ui">Position</b>（X、Y）と <b class="ui">Corner</b>（その角の角丸半径）が表示されます。編集が終わったら Inspector の <b class="ui">Done Editing</b> をクリックするか、ステージの空いている所をダブルクリックして抜けます。</li>
+      <li><strong>頂点座標はパス自身に対する相対座標です</strong>。先にシェイプ全体を底辺の中点に置いておくと、頂点を (0, -150) のような分かりやすい数で書けます。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/vertex_edit.jpg" alt="ペンで描いた三角形を頂点編集している状態。右に Done Editing や頂点の Position と Corner が表示されている" loading="lazy"><span class="mk" style="left:48.24%;top:22.87%;width:2.29%;height:3.05%"><b>1</b></span><span class="mk" style="left:81.03%;top:13.72%;width:18.30%;height:3.05%"><b>2</b></span><span class="mk" style="left:81.03%;top:20.58%;width:18.30%;height:3.05%"><b>3</b></span><span class="mk" style="left:81.03%;top:35.67%;width:18.30%;height:6.40%"><b>4</b></span><span class="mk" style="left:0.00%;top:16.16%;width:18.78%;height:3.05%"><b>5</b></span></div><figcaption><strong>頂点編集モード</strong><ol class="mk-legend"><li>選択中の頂点</li><li>Done Editing（編集を終える）</li><li>Reverse Direction（パスの向きを反転）</li><li>頂点の Position と Corner</li><li>ペンで描いたシェイプ（Hierarchy では Custom Shape と表示）</li></ol></figcaption></figure>
+    <div class="note">頂点編集モードの間は、Inspector に <b class="ui">Blend</b> や <b class="ui">Fills and Strokes</b> が表示されません。色や不透明度を変えるときは、先に <b class="ui">Done Editing</b> で抜け、Hierarchy で <b class="ui">Path</b> ではなくその親のシェイプ（<b class="ui">Custom Shape</b>）を選びます。</div>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li>ペンで大まかに三角形を打ちます：まず頂点（先端）、次に右下、左下、最後に先端に戻って閉じます。名前を <code>Tier 3</code> に変更。</li>
+      <li>頂点編集を抜け、シェイプの Position を下の表の値にします。パス自体にも Inspector で Position がある場合は <code>0, 0</code> にします。</li>
+      <li><kbd>Enter</kbd> で頂点編集に入り、3つの頂点を順に選んで、表の Position と Corner を入力します。</li>
+      <li>単色の Fill を追加します。残りの2段も同様に、Tier 2、Tier 1 の順に描きます。</li>
+      <li>Hierarchy の順番を <strong>Tier 3 → Tier 2 → Tier 1 → Trunk → Snow → 星</strong> にします。上の段が一番手前に来て、下の段に重なります。</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>名前</th><th>シェイプの Position</th><th>先端</th><th>右下</th><th>左下</th><th>Corner（先端 / 底）</th><th>色</th></tr></thead>
+      <tbody>
+        <tr><td>Tier 3</td><td>250, 245</td><td>0, -150</td><td>85, 0</td><td>-85, 0</td><td>6 / 8</td><td><span class="sw" style="background:#2E8B4A"></span>2E8B4A</td></tr>
+        <tr><td>Tier 2</td><td>250, 355</td><td>0, -170</td><td>118, 0</td><td>-118, 0</td><td>6 / 10</td><td><span class="sw" style="background:#287F43"></span>287F43</td></tr>
+        <tr><td>Tier 1</td><td>250, 465</td><td>0, -200</td><td>150, 0</td><td>-150, 0</td><td>6 / 12</td><td><span class="sw" style="background:#23733D"></span>23733D</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip">頂点を打つ順番は「先端 → 右下 → 左下」です。Y が下向きなのでこれは時計回りになります。レッスン 5 でフェザーを加えるとき、パスの向きが逆だとシェイプが消えることがあります。逆向きに描いてしまった場合は、頂点編集モードの Inspector にある <b class="ui">Reverse Direction</b> で向きを反転できます。</div>
+  </div>
+</section>
+
+<!-- ============ Lesson 3 ============ -->
+<section class="lesson" data-i="3" id="lesson-3">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 3 · グラデーション<span class="time">目安 約20分</span></div>
+      <h2>夜空に奥行きを、枝葉に光と影を</h2>
+      <p>単色をグラデーションに置き換えます。線形グラデーションで枝葉を「上が明るく下が暗く」、放射グラデーションで夜空を「中央が明るく周りが暗く」します。</p>
+      <ul class="learn"><li>Linear グラデーション</li><li>Radial グラデーション</li><li>カラーストップとステージ上のハンドル</li></ul>
+    </div>
+    <figure><img src="shots/L03.png" alt="枝葉は上が明るく下が濃い。夜空は中央がやや明るく四隅が暗い"><figcaption>このレッスンの完成形</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>知っておくこと</h3>
+    <ul>
+      <li>カラーピッカーを開き、上部の種類を Solid から <b class="ui">Linear</b> または <b class="ui">Radial</b> に変えると、グラデーションバーが現れます。初期状態では両端にカラーストップが1つずつあります。</li>
+      <li><strong>カラーストップの編集</strong>：バー上のストップをクリックして選び、色を設定します。バーの空いている所をクリックするとストップを追加でき、選んで <kbd>Delete</kbd> で削除、ドラッグで移動できます。このレッスンで使うのは、最初からある<strong>左端と右端の2つだけ</strong>です。ストップは追加しません。</li>
+      <li><strong>左端と右端の意味</strong>：Linear では、左端が始点、右端が終点の色です。Radial では、<strong>左端が円の中心、右端が円のいちばん外側</strong>の色です。このあと出てくる「中心のストップ」は左端のストップのことで、バーの真ん中のことではありません。</li>
+      <li><strong>グラデーションの向き</strong>：グラデーションを編集中はステージに始点と終点の2つのハンドルが現れ、ドラッグで向きを決めます。放射グラデーションの終点ハンドルは Gradient Radius と呼ばれ、半径を決めます。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/gradient.jpg" alt="カラーピッカーで Linear を選んだ状態。始点と終点の座標、グラデーションバー、ステージ上のハンドルが見える" loading="lazy"><span class="mk" style="left:63.87%;top:49.54%;width:5.91%;height:3.05%"><b>1</b></span><span class="mk" style="left:63.87%;top:53.66%;width:16.78%;height:7.32%"><b>2</b></span><span class="mk" style="left:64.25%;top:62.20%;width:16.02%;height:2.44%"><b>3</b></span><span class="mk" style="left:42.90%;top:76.22%;width:13.35%;height:4.27%"><b>4</b></span></div><figcaption><strong>グラデーションの設定</strong><ol class="mk-legend"><li>Linear / Radial に切り替え</li><li>始点・終点の座標（数値でも入力できます）</li><li>グラデーションバー。左端が始点（Radial では中心）、右端が終点（Radial では外側）</li><li>ステージ上のハンドル</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li><strong>夜空の色</strong>：アートボードを選び、Fill を Radial に変更します。バーの<strong>左端</strong>のストップ（円の中心）をクリックして Hex 欄に <span class="sw" style="background:#1E3A5F"></span><code>1E3A5F</code>、<strong>右端</strong>のストップ（円の外側）をクリックして <span class="sw" style="background:#0A1222"></span><code>0A1222</code> を入力します。選択中のストップは大きく表示されます。</li>
+      <li><strong>夜空の中心と半径</strong>：ステージ上の中心ハンドルを (250, 260) に、半径ハンドルを (250, 700) にドラッグします。半径は約 440 で、半径ハンドルはアートボードの下端より外に出ます。カラーピッカーに <b class="ui">atStart</b> と <b class="ui">atEnd</b> の欄があれば、atStart に <code>250, 260</code>、atEnd に <code>250, 700</code> と入力するほうが正確です。</li>
+      <li><strong>枝葉</strong>：3段すべてを Linear に変更。始点ハンドルを先端に、終点ハンドルを底辺の中点にドラッグし、縦方向のグラデーションにします：</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>段</th><th>始点＝左端のストップ（先端）</th><th>終点＝右端のストップ（底辺）</th></tr></thead>
+      <tbody>
+        <tr><td>Tier 3</td><td><span class="sw" style="background:#4CB86A"></span>4CB86A</td><td><span class="sw" style="background:#1E6B3A"></span>1E6B3A</td></tr>
+        <tr><td>Tier 2</td><td><span class="sw" style="background:#43AA60"></span>43AA60</td><td><span class="sw" style="background:#1A6034"></span>1A6034</td></tr>
+        <tr><td>Tier 1</td><td><span class="sw" style="background:#3DA05A"></span>3DA05A</td><td><span class="sw" style="background:#16552E"></span>16552E</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">グラデーションハンドルはドラッグで配置するので、参考と数ピクセルずれても見分けはつきません。右上のスクリーンショットとだいたい同じなら大丈夫です。</div>
+  </div>
+</section>
+
+<!-- ============ Lesson 4 ============ -->
+<section class="lesson" data-i="4" id="lesson-4">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 4 · グループと相対座標<span class="time">目安 約30分</span></div>
+      <h2>ツリー全体を1つの Group に入れ、オーナメントと星を飾る</h2>
+      <p>Group は目に見えない入れ物で、その位置・回転・拡大縮小・不透明度は中のすべてのオブジェクトに伝わります。あとでツリー全体をフェードインさせたり拡大縮小したりするときは、この Group 1つを動かすだけで済みます。</p>
+      <ul class="learn"><li>Group と入れ子</li><li>子オブジェクトの相対座標</li><li>Star ツール</li></ul>
+    </div>
+    <figure><img src="shots/L04.png" alt="ツリーの頂上に金色の五芒星が加わり、赤・黄・青・白のオーナメントが飾られている"><figcaption>このレッスンの完成形</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>グループ化</strong>：いくつかのオブジェクトを選んで <kbd>Ctrl</kbd>+<kbd>G</kbd>。または <kbd>G</kbd> を押してアートボード上をクリックすると空のグループができるので、Hierarchy でオブジェクトをドラッグして入れます。</li>
+      <li><strong>グループの中にグループを作る</strong>：<kbd>G</kbd> で作ったグループは、いちばん外側（アートボードの直下）にできます。Hierarchy で親にしたいグループの<strong>行にぴったり重ねて</strong>ドロップすると、中に入ります。行と行のすき間に落とすと、順番が変わるだけです。名前が親より右に字下げされていれば成功です。</li>
+      <li><strong>Position は中に入れてから入力</strong>：座標は親グループからの相対値なので、入れる前に入力すると数値が変わることがあります。</li>
+      <li><strong>相対座標</strong>：グループ内のオブジェクトの Position は<strong>グループの原点からの相対値</strong>です。アートボード座標 = グループの座標 + 子オブジェクトの座標。</li>
+      <li><strong>グループの中を選ぶ</strong>：ダブルクリックで1階層下に入り、<kbd>Ctrl</kbd>+クリックで一番深いオブジェクトを直接選択、<kbd>Esc</kbd> で1階層上に戻ります。Hierarchy でクリックしても選べます。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/menu_group.jpg" alt="ツールバーのレイアウトアイコン横の▼を押して開いたメニュー。下の方に Group がある" loading="lazy"><span class="mk" style="left:9.15%;top:5.18%;width:1.53%;height:3.05%"><b>1</b></span><span class="mk" style="left:7.63%;top:34.45%;width:12.01%;height:3.05%"><b>2</b></span></div><figcaption><strong>Group ツール</strong><ol class="mk-legend"><li>▼ を押してメニューを開く</li><li>Group（ショートカット G）</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/group.jpg" alt="Group を選択した状態。Hierarchy で中のシェイプが入れ子になっている" loading="lazy"><span class="mk" style="left:0.00%;top:16.16%;width:18.78%;height:13.41%"><b>1</b></span><span class="mk" style="left:81.03%;top:17.38%;width:18.59%;height:3.05%"><b>2</b></span><span class="mk" style="left:16.78%;top:16.46%;width:1.91%;height:2.44%"><b>3</b></span><span class="mk" style="left:81.03%;top:41.46%;width:18.59%;height:3.05%"><b>4</b></span></div><figcaption><strong>グループを選んだ状態</strong><ol class="mk-legend"><li>Group と中のオブジェクト（入れ子）</li><li>Group の Position</li><li>目のアイコン（表示・非表示）</li><li>Blend の 100%（グループ全体の不透明度）</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li><kbd>G</kbd> で空のグループを作り、名前を <code>Tree</code> に変更、Position を <code>250, 505</code>（ツリーの底の中心）にします。</li>
+      <li>Hierarchy で Tier 3、Tier 2、Tier 1、Trunk を Tree の中へドラッグします（この順番のまま）。入れたあと Position を確認し、下の表の相対座標になっているはずです。違っていたら手で直します：</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>オブジェクト</th><th>元のアートボード座標</th><th>Tree 内の座標</th></tr></thead>
+      <tbody>
+        <tr><td>Tier 3</td><td>250, 245</td><td>0, -260</td></tr>
+        <tr><td>Tier 2</td><td>250, 355</td><td>0, -150</td></tr>
+        <tr><td>Tier 1</td><td>250, 465</td><td>0, -40</td></tr>
+        <tr><td>Trunk</td><td>250, 483</td><td>0, -22</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps" start="3">
+      <li><strong>頂上の星</strong>：<kbd>G</kbd> で新しいグループを作って名前を <code>Top Star</code> に変更し、Hierarchy で <code>Tree</code> の行に重ねてドロップし、中に入れます。入れてから Position を <code>0, -418</code> にします。次に Star ツールで星を描き、名前を <code>Star</code> に変更して、同じように <code>Top Star</code> の中に入れます：Position <code>0, 0</code>、Size <code>58 × 58</code>、Points <code>5</code>。<b class="ui">Radius</b> 欄は<strong>1つ目（角丸）を <code>2</code></strong>、<strong>2つ目（Inner radius）を <code>45%</code></strong> にします。1つ目は数値を大きくすると星の先が丸くなり、2つ目は小さくすると星が細くとがります。</li>
+      <li><strong>頂上の星の色</strong>：Star の Fill を Linear に変更し、星の<strong>上から下へ</strong>色が変わるようにします。新しい Linear は左から右の向きになっているので、向きも変えます：</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>星の位置</th><th>バーのストップ</th><th>色</th><th>ハンドルの座標</th></tr></thead>
+      <tbody>
+        <tr><td>上（いちばん上の先端）</td><td>左端（始点）</td><td><span class="sw" style="background:#FFF1A6"></span>FFF1A6</td><td>atStart：0, -29</td></tr>
+        <tr><td>下（星の下端）</td><td>右端（終点）</td><td><span class="sw" style="background:#FFC21F"></span>FFC21F</td><td>atEnd：0, 29</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">座標は星の中心が (0, 0) で、Y は下向きです。29 は星の高さ 58 の半分です。数値の代わりに、ステージ上の始点ハンドルを星の上端に、終点ハンドルを下端にドラッグしても構いません。</div>
+    <ol class="steps" start="5">
+      <li><strong>オーナメント</strong>：同じ手順でグループ <code>Ornaments</code> を作り、<code>Tree</code> の中に入れてから Position を <code>0, 0</code> にします。その中に真円（Ellipse、幅と高さが同じ）を12個入れます。1個目を <code>Ornaments</code> に入れてから <kbd>Ctrl</kbd>+<kbd>D</kbd> で複製すると楽です。複製も <code>Ornaments</code> の中にあるか、Hierarchy で確認してください。Size は <b class="ui">W</b> と <b class="ui">H</b> の両方に同じ数値を入力すると真円になります。座標はツリーの底の中心からの相対値です：</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>Position</th><th>Size（W × H）</th><th>色</th><th>Position</th><th>Size（W × H）</th><th>色</th></tr></thead>
+      <tbody>
+        <tr><td>0, -340</td><td>14 × 14</td><td><span class="sw" style="background:#E53935"></span>E53935</td><td>-50, -140</td><td>17 × 17</td><td><span class="sw" style="background:#42A5F5"></span>42A5F5</td></tr>
+        <tr><td>-45, -280</td><td>14 × 14</td><td><span class="sw" style="background:#42A5F5"></span>42A5F5</td><td>40, -128</td><td>17 × 17</td><td><span class="sw" style="background:#E53935"></span>E53935</td></tr>
+        <tr><td>40, -290</td><td>14 × 14</td><td><span class="sw" style="background:#FFC727"></span>FFC727</td><td>-95, -62</td><td>18 × 18</td><td><span class="sw" style="background:#E53935"></span>E53935</td></tr>
+        <tr><td>-15, -240</td><td>15 × 15</td><td><span class="sw" style="background:#FFC727"></span>FFC727</td><td>-20, -82</td><td>18 × 18</td><td><span class="sw" style="background:#FFC727"></span>FFC727</td></tr>
+        <tr><td>-70, -172</td><td>16 × 16</td><td><span class="sw" style="background:#E53935"></span>E53935</td><td>70, -68</td><td>18 × 18</td><td><span class="sw" style="background:#E0E6F0"></span>E0E6F0</td></tr>
+        <tr><td>30, -188</td><td>16 × 16</td><td><span class="sw" style="background:#E0E6F0"></span>E0E6F0</td><td>80, -166</td><td>15 × 15</td><td><span class="sw" style="background:#42A5F5"></span>42A5F5</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>12個の円の名前は自由です。</strong>あとのレッスンでは <code>Ornaments</code> グループをまとめて動かし、円を1つずつ使うことはないので、表に名前を載せていません。初期の名前のままでもチェックに合格します。見分けやすくしたい場合は、<code>Ball 1</code> ～ <code>Ball 12</code> のように好きな名前を付けてください。グループの名前 <code>Ornaments</code> は、レッスン 7 で探すときに使うので、このとおりに付けます。</div>
+    <ol class="steps" start="6">
+      <li>Tree 内の順番を <strong>Top Star → Ornaments → Tier 3 → Tier 2 → Tier 1 → Trunk</strong> にし、星とオーナメントを枝葉の手前に置きます。完成すると Hierarchy は次のようになります：</li>
+    </ol>
+    <pre class="hier">Christmas Tree（アートボード）
+├─ Tree
+│  ├─ Top Star      グループの中のグループ
+│  │  └─ Star
+│  ├─ Ornaments     グループの中のグループ
+│  │  └─ 真円 × 12
+│  ├─ Tier 3
+│  ├─ Tier 2
+│  ├─ Tier 1
+│  └─ Trunk
+├─ Snow
+└─ BgStar 1 ～ 8</pre>
+    <div class="tip">ツリー全体は前のレッスンと同じ位置にあるはずです。ツリー全体が別の場所に飛んでしまったら、座標が古いアートボード座標のままで、相対座標に直していないオブジェクトがあります。</div>
+  </div>
+</section>
+
+<!-- ============ Lesson 5 ============ -->
+<section class="lesson" data-i="5" id="lesson-5">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 5 · ストロークとフェザー<span class="time">目安 約25分</span></div>
+      <h2>光る輪と星の光を作る</h2>
+      <p>Rive の「発光」は重ねて作ります。下にぼかした太いストロークを敷いて光のにじみにし、その上にくっきりした細いストロークを線として描きます。ぼかしには <b class="ui">Feather</b>（フェザー）を使います。</p>
+      <ul class="learn"><li>Stroke（ストローク）</li><li>Feather（フェザー）</li><li>1つのシェイプ内のペイントの重なり順</li><li>回転（度）</li></ul>
+    </div>
+    <figure><img src="shots/L05.png" alt="金色に光る3本の楕円の輪がツリーを横切り、星の周りに光のにじみ、雪原の縁が柔らかい"><figcaption>このレッスンの完成形（輪はひとまず全周がツリーの手前に重なっています）</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>ストロークの追加</strong>：Inspector の <b class="ui">Fills and Strokes</b> で <b class="ui">+</b> を押し <b class="ui">Stroke</b> を選びます。太さはそのストロークの行で入力します。行のオプションボタンからは <b class="ui">Cap</b>（線端）と <b class="ui">Join</b>（角）も設定できます。</li>
+      <li><strong>フェザー</strong>：Fill または Stroke の行にあるフェザーアイコンをクリックするか、オプションで <b class="ui">Feather</b> をオンにして <b class="ui">Amount</b>（強さ）を設定します。Fill にフェザーを付けると、エディターが塗りのルールを自動で Clockwise に変えて固定しますが、気にしなくて大丈夫です。</li>
+      <li><strong>ペイントの重なり順</strong>：1つのシェイプに Fill / Stroke が複数あるときは、<strong>リストで上にあるものほど手前に描かれます</strong>。ドラッグで並べ替えられます。</li>
+      <li><strong>回転</strong>：Inspector の Rotation の単位は<strong>度</strong>です。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/stroke_row.jpg" alt="Fills and Strokes に Stroke と Fill の2行が並んでいる状態" loading="lazy"><span class="mk" style="left:97.62%;top:65.85%;width:1.72%;height:2.74%"><b>1</b></span><span class="mk" style="left:81.03%;top:68.75%;width:18.59%;height:3.05%"><b>2</b></span><span class="mk" style="left:81.03%;top:72.26%;width:18.59%;height:3.05%"><b>3</b></span></div><figcaption><strong>Stroke を追加した Fills and Strokes</strong><ol class="mk-legend"><li>＋（Fill / Stroke を追加）</li><li>Stroke の行（右側の数字が太さ）</li><li>Fill の行</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/stroke_options.jpg" alt="Stroke の行のオプションボタンを押して開いたパネル。Cap、Join、Feather の設定がある" loading="lazy"><span class="mk" style="left:81.03%;top:68.75%;width:1.53%;height:2.74%"><b>1</b></span><span class="mk" style="left:64.44%;top:76.22%;width:7.63%;height:3.05%"><b>2</b></span><span class="mk" style="left:72.45%;top:76.22%;width:7.63%;height:3.05%"><b>3</b></span><span class="mk" style="left:74.93%;top:79.88%;width:2.48%;height:3.05%"><b>4</b></span><span class="mk" style="left:64.44%;top:84.15%;width:15.82%;height:2.74%"><b>5</b></span><span class="mk" style="left:72.26%;top:61.28%;width:7.82%;height:3.05%"><b>6</b></span></div><figcaption><strong>Stroke のオプション</strong><ol class="mk-legend"><li>オプションボタン</li><li>Cap（線端）</li><li>Join（角）</li><li>Feather のオン・オフ</li><li>Amount（フェザーの強さ）</li><li>Effects タブ（レッスン 8 で使います）</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li><strong>光の輪</strong>：グループを3つ作り、Hierarchy の一番上（Tree より上）に置きます。各グループの中に楕円 <code>Ring</code> を描き、Position <code>0, 0</code>。<strong>Fill を削除</strong>し、ストロークを2本追加します：
+        <ul>
+          <li>下側 <code>Glow</code>：太さ <code>9</code>、Cap Round、色 <span class="sw" style="background:#FFC94D"></span><code>FFC94D</code> / 不透明度 <code>70%</code>、Feather をオンにして Amount <code>10</code>。</li>
+          <li>上側 <code>Crisp</code>：太さ <code>2.5</code>、Cap Round、色 <span class="sw" style="background:#FFF2C2"></span><code>FFF2C2</code> / <code>100%</code>。</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>グループ名</th><th>グループの Position</th><th>グループの Rotation</th><th>楕円の Size</th></tr></thead>
+      <tbody>
+        <tr><td>Ring3 Front</td><td>250, 210</td><td>-2.86°</td><td>210 × 40</td></tr>
+        <tr><td>Ring2 Front</td><td>250, 320</td><td>2.86°</td><td>300 × 56</td></tr>
+        <tr><td>Ring1 Front</td><td>250, 430</td><td>-3.44°</td><td>380 × 70</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps" start="2">
+      <li><strong>星の縁取り</strong>：Star に Stroke を1本追加。太さ <code>1.5</code>、Join Round、色 <span class="sw" style="background:#FFF8D6"></span><code>FFF8D6</code>。</li>
+      <li><strong>星の光</strong>：Top Star グループの中、Star の下に真円 <code>Star Glow</code> を描きます：Position <code>0, 0</code>、Size <code>150 × 150</code>、シェイプ全体の不透明度 <code>55%</code>（<b class="ui">Blend</b> 欄の <code>100%</code> を書き換えます）。Fill は Radial グラデーションで、中心（左端のストップ） <span class="sw" style="background:#FFE08A"></span><code>FFE08A</code> / <code>67%</code>、外側（右端のストップ） <code>FFE08A</code> / <code>0%</code>（完全に透明にすると、光が自然に消えていきます）。</li>
+      <li><strong>雪原の柔らかい縁</strong>：Snow に Fill をもう1つ追加し、元の Fill の<strong>下</strong>（リストの下側）にドラッグします：色 <span class="sw" style="background:#DDE8F5"></span><code>DDE8F5</code> / <code>60%</code>、Feather をオンにして Amount <code>14</code>。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ Lesson 6 ============ -->
+<section class="lesson" data-i="6" id="lesson-6">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 6 · クリッピング<span class="time">目安 約25分</span></div>
+      <h2>光の輪を本当にツリーの後ろへ「回り込ませる」</h2>
+      <p>今は輪の全周がツリーの上に重なっていて、ステッカーのようです。取り巻いて見せるには、輪の上半分はツリーに隠れ、下半分はツリーの手前を通る必要があります。</p>
+      <ul class="learn"><li>Clip（クリッピング）</li><li>階層順で前後関係を作る</li><li>Origin（基準点）</li></ul>
+    </div>
+    <figure><img src="shots/L06.png" alt="輪の上半分がツリーに隠れ、下半分がツリーの手前を回り、立体的に取り巻いて見える"><figcaption>このレッスンの完成形</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>考え方：輪を2つずつ作る</h3>
+    <ol>
+      <li><strong>奥側</strong>：完全な輪を Hierarchy で Tree の<strong>下</strong>に置きます。ツリーに隠れ、ツリーの両側だけが見えます。</li>
+      <li><strong>手前側</strong>：Tree の上に置きますが、長方形で<strong>クリッピング</strong>して楕円の下半分だけを残します。</li>
+    </ol>
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>クリッピングの追加</strong>：クリップされるオブジェクト（ここでは輪のグループ）を選び、Inspector の <b class="ui">Clip</b> 欄で <b class="ui">+</b> を押します。青い枠が出たら、ステージか Hierarchy でクリップに使うシェイプをクリックします。</li>
+      <li><strong>クリップ用シェイプは Fill だけが使われます</strong>。ストロークは対象外なので、クリップ用の長方形には Fill が必要です。そのあと Hierarchy で<strong>目のアイコン</strong>をクリックして非表示にしても、クリッピングはそのまま効きます。</li>
+      <li><strong>Origin</strong>：シェイプの基準点で、パーセントで表します。長方形の Origin Y を <code>0%</code> にすると、長方形が中心線から下に伸び、ちょうど下半分を覆います。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/clip.jpg" alt="Clip の＋を押した直後。ステージ上部にクリップに使うシェイプを選ぶよう案内が出ている" loading="lazy"><span class="mk" style="left:97.62%;top:59.45%;width:1.72%;height:2.74%"><b>1</b></span><span class="mk" style="left:18.88%;top:12.80%;width:61.77%;height:3.05%"><b>2</b></span><span class="mk" style="left:16.78%;top:16.46%;width:1.91%;height:2.44%"><b>3</b></span></div><figcaption><strong>クリッピングの追加</strong><ol class="mk-legend"><li>Clip の ＋</li><li>「クリップに使うシェイプを選んでください」の表示</li><li>目のアイコン（非表示にしてもクリップは効きます）</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li><strong>奥側</strong>：Hierarchy で3つの輪のグループを選び、<kbd>Ctrl</kbd>+<kbd>D</kbd> で複製します。複製を Tree の<strong>下</strong>（Snow の上）へドラッグし、名前を <code>Ring3 Back</code>、<code>Ring2 Back</code>、<code>Ring1 Back</code> に変更します。</li>
+      <li><strong>クリップ用の長方形</strong>：長方形を3つ描き、手前側の輪と Tree の間に置きます。Fill は何色でも構いません。Origin を X <code>50%</code>、Y <code>0%</code> にします：</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>名前</th><th>Position</th><th>Rotation</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td>Ring3 Clip</td><td>250, 210</td><td>-2.86°</td><td>300 × 60</td></tr>
+        <tr><td>Ring2 Clip</td><td>250, 320</td><td>2.86°</td><td>400 × 70</td></tr>
+        <tr><td>Ring1 Clip</td><td>250, 430</td><td>-3.44°</td><td>480 × 80</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps" start="3">
+      <li><code>Ring3 Front</code> グループを選び、Clip で <b class="ui">+</b> を押してから <code>Ring3 Clip</code> をクリックします。残りの2つも同様です。</li>
+      <li>3つのクリップ用長方形の目のアイコンをクリックして非表示にします。</li>
+    </ol>
+    <p>Hierarchy は上から順に：手前側の輪3つ → クリップ用長方形3つ → Tree → 奥側の輪3つ → Snow → 背景の星、となるはずです。</p>
+  </div>
+</section>
+
+<!-- ============ Lesson 7 ============ -->
+<section class="lesson" data-i="7" id="lesson-7">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 7 · キーフレームアニメーションとステートマシン<span class="time">目安 約45分</span></div>
+      <h2>ツリーをフェードイン、オーナメントを浮かび上がらせ、星を回転しながら飛び出させる</h2>
+      <p>Animate モードに切り替え、タイムライン上に「何フレーム目でどのプロパティがいくつか」を記録すると、間の変化はエディターが自動で補間します。ステートマシンは、ファイルを読み込んだときにどのアニメーションを再生するかを決めます。</p>
+      <ul class="learn"><li>Timeline（タイムライン）</li><li>キーフレームを打つ</li><li>補間とイージングカーブ</li><li>State Machine</li></ul>
+    </div>
+    <figure><img src="shots/L07-mid.png" alt="アニメーションの途中：ツリーが半透明で浮かび上がり、光の輪はすでに完成している"><figcaption>2秒目の画面：ツリーが浮かび上がっているところ</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>モード</strong>：ツールバー右側で <b class="ui">Animate</b> に切り替える（または <kbd>Tab</kbd>）と、下部にタイムラインが現れます。</li>
+      <li><strong>タイムラインの設定</strong>：タイムライン上部の時間表示をクリックすると、<b class="ui">Duration</b>（長さ）とフレームレート（初期値 60 fps）を設定できます。表示を Display Frames にするとフレーム単位で見られます。その横の3つのボタンが再生方法です：<b class="ui">One-Shot</b>（1回再生）、<b class="ui">Loop</b>（ループ）、<b class="ui">Ping-Pong</b>（往復）。</li>
+      <li><strong>キーフレームを打つ</strong>：再生ヘッドを目的のフレームまでドラッグし、Inspector で数値を変えるか、プロパティ横のひし形の key ボタンをクリックします。塗りつぶされたひし形は、そのフレームにキーフレームがあることを示します。<kbd>,</kbd> と <kbd>.</kbd> で1フレームずつ再生ヘッドを動かせます。</li>
+      <li><strong>補間は区間の始点に設定します</strong>：始点のキーフレームを選んで補間を設定すると、その区間の動き方が決まります。<kbd>F6</kbd> Hold（瞬時に切り替え）、<kbd>F7</kbd> Linear（等速、初期値）、<kbd>F8</kbd> Cubic（イージング）。Cubic のカーブはタイムライン右側の Interpolation パネルで4つの数値を入力でき、CSS の cubic-bezier と同じです。</li>
+      <li><strong>Design モードの値は初期値です</strong>。Animate モードで数値を変えるとキーフレームになり、初期値は変わりません。</li>
+      <li><strong>Opacity の場所</strong>：表の Opacity は、オブジェクトを選んだときに Inspector の <b class="ui">Blend</b> 欄に出る <code>%</code> の値です。Fill の行の <code>%</code> ではありません。</li>
+    </ul>
+    <div class="tip">必ず先にタイムラインのタブで Intro を選んでから数値を変えてください。そうしないと、キーフレームを打っているつもりで別のタイムラインを変更していることがあります。</div>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/timeline.jpg" alt="Animate モードでタイムラインを開き、キーフレームを2つ打った状態" loading="lazy"><span class="mk" style="left:81.79%;top:5.18%;width:17.73%;height:3.05%"><b>1</b></span><span class="mk" style="left:0.00%;top:63.11%;width:18.78%;height:3.35%"><b>2</b></span><span class="mk" style="left:19.07%;top:66.92%;width:5.15%;height:2.44%"><b>3</b></span><span class="mk" style="left:24.59%;top:66.92%;width:5.53%;height:2.44%"><b>4</b></span><span class="mk" style="left:97.43%;top:26.22%;width:1.72%;height:9.76%"><b>5</b></span><span class="mk" style="left:42.52%;top:70.43%;width:28.60%;height:6.10%"><b>6</b></span></div><figcaption><strong>Animate モードとタイムライン</strong><ol class="mk-legend"><li>Animate に切り替え</li><li>タイムライン（ここでは Intro）</li><li>時間表示（クリックで長さなどを設定）</li><li>One-Shot / Loop / Ping-Pong</li><li>key ボタン（ひし形）</li><li>打ったキーフレーム</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/timeline_settings.jpg" alt="時間表示を押して開いた設定。Duration や Snap Keys などがある" loading="lazy"><span class="mk" style="left:19.45%;top:75.30%;width:12.96%;height:2.74%"><b>1</b></span><span class="mk" style="left:19.45%;top:81.55%;width:12.96%;height:2.74%"><b>2</b></span><span class="mk" style="left:19.45%;top:87.80%;width:12.96%;height:2.74%"><b>3</b></span></div><figcaption><strong>タイムラインの設定</strong><ol class="mk-legend"><li>Duration（長さ）</li><li>Snap Keys（フレームレート）</li><li>Display Frames（フレーム単位で表示）</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/interpolation.jpg" alt="キーフレームを選んで Interpolation パネルを開き、Cubic を選んだ状態" loading="lazy"><span class="mk" style="left:75.60%;top:63.57%;width:1.53%;height:2.44%"><b>1</b></span><span class="mk" style="left:70.92%;top:67.23%;width:9.53%;height:2.74%"><b>2</b></span><span class="mk" style="left:70.73%;top:87.50%;width:9.53%;height:2.44%"><b>3</b></span><span class="mk" style="left:42.61%;top:74.09%;width:1.33%;height:2.13%"><b>4</b></span></div><figcaption><strong>補間（Interpolation）</strong><ol class="mk-legend"><li>Interpolation パネルを開く</li><li>Hold / Linear / Cubic などの種類</li><li>カーブの4つの数値</li><li>選択中のキーフレーム（区間の始点）</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/state_machine.jpg" alt="State Machine 1 を開いた状態。Entry からタイムラインへ矢印がつながり、右に Layers が表示されている" loading="lazy"><span class="mk" style="left:0.00%;top:59.76%;width:18.78%;height:3.05%"><b>1</b></span><span class="mk" style="left:19.07%;top:63.57%;width:1.53%;height:2.44%"><b>2</b></span><span class="mk" style="left:23.26%;top:79.57%;width:17.54%;height:3.96%"><b>3</b></span><span class="mk" style="left:65.59%;top:67.07%;width:15.06%;height:6.71%"><b>4</b></span></div><figcaption><strong>ステートマシン</strong><ol class="mk-legend"><li>State Machine 1</li><li>再生ボタン（プレビュー）</li><li>Entry → タイムライン</li><li>Layers（＋で追加）</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li>Animate モードに切り替えます。新規ファイルには最初からタイムラインが1つあるので、名前を <code>Intro</code> に変更します（ない場合はタイムラインのタブ横の <b class="ui">+</b> → Timeline）。Duration を <code>240</code> フレーム（4秒）、再生方法を <b class="ui">One-Shot</b> にします。</li>
+      <li>下の表のとおりにキーフレームを打ちます。3種類のイージングは <strong>ease</strong> = <code>0.42 0 0.58 1</code>、<strong>out</strong> = <code>0.25 0.1 0.25 1</code>、<strong>back</strong> = <code>0.34 1.56 0.64 1</code>（back は一度行き過ぎてから戻ります）。どの行も 0 フレーム目に Hold を打ち、開始フレームに対応するイージングを設定します。</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>オブジェクト</th><th>プロパティ</th><th>キーフレーム（フレーム → 値）</th><th>補間</th></tr></thead>
+      <tbody>
+        <tr><td>Tree</td><td>Opacity</td><td>0 → 0%、20 → 0%、180 → 100%</td><td>0 フレーム目 Hold、20 フレーム目 Cubic ease</td></tr>
+        <tr><td>Tree</td><td>Scale X / Y</td><td>0 → 0.92、20 → 0.92、190 → 1</td><td>0 フレーム目 Hold、20 フレーム目 Cubic out</td></tr>
+        <tr><td>Ornaments</td><td>Opacity</td><td>0 → 0%、130 → 0%、200 → 100%</td><td>0 フレーム目 Hold、130 フレーム目 Cubic ease</td></tr>
+        <tr><td>Top Star</td><td>Opacity</td><td>0 → 0%、175 → 0%、195 → 100%</td><td>0 フレーム目 Hold、175 フレーム目 Linear</td></tr>
+        <tr><td>Top Star</td><td>Scale X / Y</td><td>0 → 0、175 → 0、220 → 1</td><td>0 フレーム目 Hold、175 フレーム目 Cubic back</td></tr>
+        <tr><td>Top Star</td><td>Rotation</td><td>0 → -72°、175 → -72°、220 → 0°</td><td>0 フレーム目 Hold、175 フレーム目 Cubic out</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps" start="3">
+      <li>Design モードに戻り、初期値も 0 フレーム目の値にします：Tree は不透明度 0%、拡大率 0.92。Top Star は不透明度 0%、拡大率 0。Ornaments は不透明度 0%。こうするとエディター上の見た目がアニメーションの冒頭と一致します。</li>
+      <li><strong>ステートマシン</strong>：Animations パネル（<kbd>Ctrl</kbd>+<kbd>4</kbd>）で State Machine を探します（ない場合は <b class="ui">+</b> → State Machine）。選択してステート図を開き、Entry が Intro につながっていることを確認します。つながっていない場合は、Animations の一覧から Intro を図にドラッグし、Entry の縁から矢印をドラッグしてつなぎます。このステートマシンのレイヤー名を <code>Intro</code> に変更します。</li>
+      <li>ステート図の上にある再生ボタンでプレビューします：光の輪は最初から表示され、ツリーがゆっくり浮かび上がり、続いてオーナメントが現れ、最後に星が回転しながら飛び出します。</li>
+    </ol>
+    <div class="note">-72° は五芒星がちょうど角1つ分回った角度なので、0° に戻ったとき星はぴったりまっすぐになります。</div>
+  </div>
+</section>
+
+<!-- ============ Lesson 8 ============ -->
+<section class="lesson" data-i="8" id="lesson-8">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 8 · パスのトリム<span class="time">目安 約25分</span></div>
+      <h2>光の輪を一筆ずつ「描いて」いく</h2>
+      <p><b class="ui">Trim Effect</b>（パスのトリム）はパスの一部だけを描きます。End を 0% から 100% までアニメーションさせると、線が何もない所から描かれていく効果になります。</p>
+      <ul class="learn"><li>Trim Effect</li><li>Effect Group による効果の共有</li><li>効果にキーフレームを打つ</li></ul>
+    </div>
+    <figure><img src="shots/L08-mid.png" alt="光の輪が端から描かれている途中で、一番上の輪は半分だけ描かれている"><figcaption>2秒目：上の輪はまだ描き終わっていない</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>なぜ Effect Group を使うのか</h3>
+    <p>輪1つにはストロークが4本（手前側の Glow・Crisp、奥側の Glow・Crisp）あり、同時に描かれる必要があります。ストロークごとにトリムを付けると、キーフレームを4組打たなければなりません。<b class="ui">Effect Group</b> はトリムを共有の効果にして複数のシェイプに適用できるので、キーフレームは1回打つだけで済みます。</p>
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>Effect Group の作成</strong>：ツールバーの <b class="ui">Stage Control Tools</b> メニュー → <b class="ui">Effect Group</b> を選び、ステージ上を1回クリックします。それを選択し、Inspector の <b class="ui">Path Effects</b> で <b class="ui">+</b> → <b class="ui">Trim Effect</b>。</li>
+      <li><strong>Trim のパラメーター</strong>：<b class="ui">Start</b>、<b class="ui">End</b>（パスの長さに対するパーセント）、<b class="ui">Offset</b>（パスに沿って全体をずらす）。モードは <b class="ui">Sequential</b> を選びます。</li>
+      <li><strong>シェイプに適用する</strong>：Hierarchy で適用したいシェイプを選び、右クリック → <b class="ui">Add Group Effect</b> でこのグループを選びます。個々のストロークのオプション → Effects タブ → Path Effects の <b class="ui">+</b> → Effect Group からも設定できます。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/effect_menu.jpg" alt="ツールバーのイベントアイコン横の▼を押して開いたメニュー。Effect Group がある" loading="lazy"><span class="mk" style="left:27.45%;top:5.18%;width:1.33%;height:3.05%"><b>1</b></span><span class="mk" style="left:25.74%;top:21.65%;width:12.01%;height:3.05%"><b>2</b></span></div><figcaption><strong>Effect Group ツール</strong><ol class="mk-legend"><li>▼ を押してメニューを開く</li><li>Effect Group</li></ol></figcaption></figure>
+
+    <figure class="ui-shot"><div class="shot"><img src="ui/trim.jpg" alt="Effect Group に Trim Effect を追加した状態。Start、End、Offset が表示されている" loading="lazy"><span class="mk" style="left:0.00%;top:19.51%;width:18.78%;height:3.05%"><b>1</b></span><span class="mk" style="left:97.43%;top:15.55%;width:1.72%;height:2.44%"><b>2</b></span><span class="mk" style="left:81.03%;top:18.90%;width:18.30%;height:17.68%"><b>3</b></span></div><figcaption><strong>Trim Effect の設定</strong><ol class="mk-legend"><li>Effect Group</li><li>Path Effects の ＋</li><li>Trim Effect（Sequential / Start / End / Offset）</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li>Effect Group を3つ作り、名前を <code>Ring1 Reveal</code>、<code>Ring2 Reveal</code>、<code>Ring3 Reveal</code> に変更。それぞれに Trim Effect を追加し、Start <code>0%</code>、End <code>0%</code>（最初は輪が見えない状態）にします。</li>
+      <li><code>Ring1 Reveal</code> を Ring1 Front と Ring1 Back の中にある2つの <code>Ring</code> シェイプに適用します。残りの2組も同様です。これで輪がすべて消えますが、それで正しい状態です。</li>
+      <li>Intro タイムラインで3つの Trim の <strong>End</strong> にキーフレームを打ちます。イージングはすべて Cubic <code>0.45 0 0.25 1</code> にし、下から順に描かれるようにします：</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>Effect Group</th><th>End のキーフレーム（フレーム → 値）</th><th>補間</th></tr></thead>
+      <tbody>
+        <tr><td>Ring1 Reveal（一番下の輪）</td><td>0 → 0%、100 → 100%</td><td>0 フレーム目 Cubic</td></tr>
+        <tr><td>Ring2 Reveal（真ん中の輪）</td><td>0 → 0%、40 → 0%、140 → 100%</td><td>0 フレーム目 Hold、40 フレーム目 Cubic</td></tr>
+        <tr><td>Ring3 Reveal（上の輪）</td><td>0 → 0%、80 → 0%、180 → 100%</td><td>0 フレーム目 Hold、80 フレーム目 Cubic</td></tr>
+      </tbody>
+    </table></div>
+    <p>ツリーは 20〜180 フレームで浮かび上がるので、輪が描かれていくのに合わせてツリーも現れていきます。</p>
+  </div>
+</section>
+
+<!-- ============ Lesson 9 ============ -->
+<section class="lesson" data-i="9" id="lesson-9">
+  <div class="head">
+    <div>
+      <div class="kicker">レッスン 9 · 複数レイヤーのステートマシンとループ<span class="time">目安 約40分</span></div>
+      <h2>オープニングのあともずっときらめく：光の粒が周回し、星の光が呼吸する</h2>
+      <p>オープニングのアニメーションは再生し終わると止まります。最後にループアニメーションを1つ作り、ステートマシンの2つ目のレイヤーに置いて、オープニングと同時に動かします。</p>
+      <ul class="learn"><li>ステートマシンの複数 Layer</li><li>Loop と継ぎ目のないつなぎ</li><li>Trim の Offset</li></ul>
+    </div>
+    <figure><img src="shots/L09.png" alt="完成形：光の輪の上に白い光の粒、星が光り、背景の星がまたたく"><figcaption>完成形。冒頭のツリーと同じです</figcaption></figure>
+  </div>
+  <div class="body">
+    <h3>知っておくこと</h3>
+    <ul>
+      <li><strong>複数レイヤーの並行再生</strong>：ステートマシンには複数のレイヤーを持たせることができ、ステート図の <b class="ui">Layers</b> タブで <b class="ui">+</b> を押して追加します。各レイヤーはそれぞれのアニメーションを再生し、同時に効きます。ルールは1つだけ：<strong>異なるレイヤーで同じオブジェクトの同じプロパティを動かさないこと</strong>。そうしないと互いに上書きし合います。だからオープニングのレイヤーは Trim の End を、ループのレイヤーは Offset だけを動かします。</li>
+      <li><strong>光の粒</strong>もトリムされた楕円の一部です。End を <code>10%</code> にして短い一部分だけを描き、Offset を 0% から 100% までアニメーションさせると、その短い部分が楕円に沿って1周します。</li>
+      <li><strong>Loop で飛ばないように</strong>：ループ再生は最後のフレームから0フレーム目へ直接戻るので、最初と最後のフレームの値は同じでなければなりません。Offset 0% と 100% は見た目上同じ位置なので、ちょうど継ぎ目なくつながります。不透明度（<b class="ui">Blend</b> 欄の <code>%</code>）などのプロパティは「A → B → A」にします。</li>
+    </ul>
+
+    
+    <figure class="ui-shot"><div class="shot"><img src="ui/state_machine.jpg" alt="ステートマシンの右側にある Layers パネル" loading="lazy"><span class="mk" style="left:78.74%;top:67.23%;width:1.72%;height:2.74%"><b>1</b></span><span class="mk" style="left:65.59%;top:70.73%;width:15.06%;height:3.05%"><b>2</b></span><span class="mk" style="left:23.26%;top:79.57%;width:17.54%;height:3.96%"><b>3</b></span></div><figcaption><strong>レイヤーの追加</strong><ol class="mk-legend"><li>＋（レイヤーを追加）</li><li>レイヤー一覧</li><li>そのレイヤーの Entry → タイムライン</li></ol></figcaption></figure>
+<h3>このレッスンの課題</h3>
+    <ol class="steps">
+      <li>Effect Group をさらに3つ作ります：<code>Ring1 Sparkle</code>、<code>Ring2 Sparkle</code>、<code>Ring3 Sparkle</code>。それぞれに Trim Effect を追加し、Start <code>0%</code>、End <code>0%</code>。Offset はそれぞれ <code>0%</code>、<code>100%</code>、<code>0%</code> にします。</li>
+      <li><strong>光の粒のシェイプ</strong>：6つの輪のグループ（手前側・奥側それぞれ3つ）の中で、それぞれ <code>Ring</code> を1つ複製して名前を <code>Sparkle</code> にし、Ring の上に置きます。2本のストロークを次のように変更します：下側は太さ <code>12</code>、白 <code>FFFFFF</code> / <code>80%</code>、Feather <code>10</code>。上側は太さ <code>4</code>、白 / <code>100%</code>。適用されている Reveal を、対応する Sparkle の Effect Group に差し替えます。</li>
+      <li><strong>光の粒の出現</strong>：Intro で3つの Sparkle の End にキーフレームを打ちます。イージングは Cubic <code>0.25 0.1 0.25 1</code>：Ring1 は 0 → 0%（Hold）、100 → 0%、130 → 10%。Ring2 のタイミングは 140 → 170、Ring3 は 180 → 210 です。</li>
+      <li><strong>ループアニメーション</strong>：タイムライン <code>Idle</code> を新規作成し、Duration <code>240</code>、再生方法 <b class="ui">Loop</b>。キーフレームはすべて 0 フレーム目から始まり、240 フレーム目で終わります：</li>
+    </ol>
+    <div class="scroll"><table>
+      <thead><tr><th>オブジェクト</th><th>プロパティ</th><th>キーフレーム</th><th>補間</th></tr></thead>
+      <tbody>
+        <tr><td>Ring1 Sparkle</td><td>Offset</td><td>0 → 0%、240 → 100%</td><td>Linear</td></tr>
+        <tr><td>Ring2 Sparkle</td><td>Offset</td><td>0 → 100%、240 → 0%（逆回り）</td><td>Linear</td></tr>
+        <tr><td>Ring3 Sparkle</td><td>Offset</td><td>0 → 0%、240 → 200%（2周）</td><td>Linear</td></tr>
+        <tr><td>Star Glow</td><td>Opacity</td><td>0 → 55%、120 → 100%、240 → 55%</td><td>Cubic ease</td></tr>
+        <tr><td>BgStar 1</td><td>Opacity</td><td>0 → 100%、120 → 25%、240 → 100%</td><td>Cubic ease</td></tr>
+        <tr><td>BgStar 4</td><td>Opacity</td><td>0 → 30%、120 → 100%、240 → 30%</td><td>Cubic ease</td></tr>
+        <tr><td>BgStar 7</td><td>Opacity</td><td>0 → 80%、60 → 20%、180 → 100%、240 → 80%</td><td>Cubic ease</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps" start="5">
+      <li><strong>2つ目のレイヤー</strong>：ステートマシンを開き、Layers タブで <b class="ui">+</b> を押してレイヤーを追加し、名前を <code>Idle</code> にします。Idle タイムラインをこのレイヤーの図にドラッグし、Entry から矢印を引いてつなぎます。</li>
+      <li>プレビュー：オープニングが終わったあと、光の粒が3本の輪の周りを回り続け、星の光が明滅し、背景の星がまたたきます。</li>
+    </ol>
+    <div class="note">Offset の入力欄が 100% を超える値を受け付けない場合は、Ring3 を 0 → 0%、120 → 100%、240 → 200% の2区間に分けるか、1周だけにしても見た目はほとんど変わりません。</div>
+  </div>
+</section>
+
+</div></main>
+
+<section class="band done-band" id="graduate" hidden>
+  <div class="wrap">
+    <h2>全レッスン合格：このツリーはあなたが自分の手で作りました</h2>
+    <p>これで Rive エディターのシェイプ、ペン、グラデーション、グループ、ストロークとフェザー、クリッピング、キーフレーム、パスのトリム、複数レイヤーのステートマシンが使えるようになりました。次は次のことに挑戦してみましょう：</p>
+    <ul>
+      <li>ステートマシンにクリックのリスナー（Listener）を追加し、ツリーをクリックしたら星がもう一度飛び出すようにする。</li>
+      <li>Data パネルでデータバインディングを作る。たとえば数値1つで光の粒の回転速度を制御する。</li>
+      <li>.riv を Web ページに組み込む：Rive の Web ランタイム <code>@rive-app/canvas</code> を使えば、数行のコードで再生できます。</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">
+  <p>チェックの仕組み：ページはあなたのブラウザ内で .riv ファイルを直接読み取り、該当するオブジェクト・プロパティ・アニメーションがあるかを確認します。ファイルはどこにもアップロードされません。チェックするのは構造で、ピクセルの比較はしないので、各レッスンの参考スクリーンショットと見た目も見比べてください。進捗はこのブラウザに保存されます。</p>
+  <p>Rive エディターのドキュメント：<a href="https://rive.app/docs/editor">rive.app/docs/editor</a></p>
+  <p>このサイトは個人が学習用に作った非公式のチュートリアルで、Rive 社とは関係ありません。Rive の名称、ロゴ、エディターの画面に関する権利は Rive 社に帰属します。エディターの画面は、操作の説明のために掲載しています。</p>
+</div></footer>
+
+<template id="checkTpl">
+  <div class="check">
+    <h3>このレッスンのチェック</h3>
+    <p>エディターで <b class="ui">Publish</b> → <b class="ui">To .riv</b>（または Editor menu → Export → For Runtime）でファイルを書き出し、下で選択してください。</p>
+    <label>このレッスンで書き出した .riv ファイルを選択</label>
+    <input type="file" accept=".riv">
+    <div class="row">
+      <button class="run">チェックする</button>
+      <button class="next ghost" hidden>次のレッスンへ →</button>
+    </div>
+    <ul class="res"></ul>
+    <div class="verdict"></div>
+    <div class="manual" hidden>
+      <label><input type="checkbox" class="mchk"> <span>ページがこのファイルを完全には読み取れませんでした。エディターのバージョンがチェックプログラムより新しい可能性があります。参考スクリーンショットと見た目が同じであることを確認できたら、ここにチェックを入れてもこのレッスンに合格できます。</span></label>
+    </div>
+    <details class="found" hidden><summary>ファイルから読み取ったオブジェクトの集計</summary><div class="stats"></div></details>
+  </div>
+</template>
+
+<script>
+const REG_P='4s,5v,7f,8f,11f,12f,13f,14f,15f,16f,17f,18f,20f,21f,23v,24f,25f,26f,31f,32b,33f,34f,35f,37c,38c,39f,40v,41b,42f,46f,47f,48v,49v,50b,51v,53v,55s,56v,57v,58f,59v,60v,61v,62b,63f,64f,65f,66f,67v,68v,69v,70f,79f,80f,81f,82f,83f,84f,85f,86f,87f,88c,89f,90f,91f,92v,93v,94b,95v,96f,97f,98f,99f,100f,101f,102v,103v,104f,105f,106f,107f,108f,109f,110v,111v,112v,113v,114f,115f,116f,117v,118v,119v,120v,121v,122v,123f,124f,125v,126f,127f,128v,129v,130v,136v,138s,140f,141b,149v,151v,152v,155v,156v,157f,158v,160v,161f,162f,163f,164b,165v,166f,167v,168v,171v,172f,173v,174b,175v,177f,178v,179v,180v,181b,182f,183f,184f,185f,186f,187f,188b,189b,190b,191b,192b,193b,194b,195v,196b,197v,198v,199f,200f,201b,202f,203s,204v,206v,207f,208f,210v,212s,215f,216f,218v,219v,220v,221v,222v,223s,224v,225v,227v,228v,229f,236v,237v,238b,239f,240v,243f,245b,246s,248s,249v,268s,269v,270v,271v,272v,273v,274f,279v,280s,281v,284v,285f,286f,287v,288f,289v,292f,296v,297f,298v,299f,300f,301v,302v,303f,304f,305f,306f,307f,308f,312v,313v,315b,316v,317f,318f,319f,320v,321f,322f,323f,324f,325v,326v,327f,328f,329f,330f,331f,332f,333b,334f,335v,336f,337f,338f,339f,340f,349v,350v,356v,357v,359s,362s,363f,364b,365b,366f,367f,368f,369f,370f,371f,372f,373f,376b,377v,378v,380f,381f,385v,389v,390f,392v,393v,399v,400v,405v,406f,407f,408v,410f,411f,412v,414v,415v,416f,417f,418v,419b,420b,439v,446v,447c,448f,449v,450v,451b,452v,453v,454v,455v,456b,457b,458f,459v,460v,461b,462f,463f,464f,465f,466v,467b,468v,470v,481s,482s,483f,485s,486s,487v,489v,490v,493v,494v,498f,499f,500f,501f,502f,503f,504f,505f,506f,507f,508f,509f,510f,511f,512f,513f,514f,515f,516f,517f,518f,519f,523f,524f,530f,535v,536v,537v,538v,541b,546v,549v,550v,554v,555c,557s,560v,561s,565v,566v,572s,574v,575f,577v,578s,579s,582s,583v,586v,587v,588s,589v,590v,591v,592f,593b,596v,597v,598v,599v,604v,605v,606b,607v,608v,609v,610v,611v,612v,613v,614v,615v,616v,617v,618v,619v,620v,621v,622v,623v,624v,625v,626v,627v,628v,629v,630v,631v,632v,634b,635s,636f,637v,638c,639b,640f,641f,642f,643f,644f,645f,647b,650v,651c,652f,653v,654s,655v,656v,660v,662s,663f,664f,665v,666v,667v,668v,669v,672v,673v,675f,676b,677v,679v,681f,682v,683v,685v,686v,687v,689v,690f,691b,692f,693b,697f,698f,699f,700f,703b,705v,706f,707f,708v,709v,711s,713v,714v,715v,716f,717f,718f,719f,722v,724b,725v,726v,727v,728f,729f,730f,731v,734b,743v,744s,745v,746v,747v,748v,749f,750f,751f,752b,754v,756f,757v,758v,759f,760f,761f,762f,763f,764v,765v,766s,770b,775v,776v,777f,778v,779b,781f,782b,783f,784f,785f,786f,793v,794s,798v,799v,800v,806f,807f,808f,809f,810f,811f,812v,814v,816v,817s,818f,820v,823v,824v,835v,836c,843s,846v,848v,850b,851b,853v,856v,858v,859f,860f,861v,862v,863v,864f,865f,866s,868s,870v,871s,872v,873v,874v,875v,876v,879v,881s,884v,887v,888f,889f,891b,892v,893v,894f,895b,907f,908f,910v,911s,912v,914b,920s,921b,922v,926s,930v,931v,932v,934v,935v,952v,953b,954b,955b,956v,957v,960v,962v,963s,965v,966v,971v,972v,973v,974v,975f,976f,977v,978v,979b,980v,981v,982v,983s,984s,985s,986v,987v,988v,989b,990b,991b,992b,993b,994b,995b,996b,997b,998v,1000b,1001b,1002b,1003b,1004b,1005b,1006b,1007b,1008b,1009b,1010v,1011v,1014b,1015v,1018v,1019v,1020v,1021v,1022v,1023f,1024f,1025b,1026v,1027v,1028v,1029f,1033v,1040f,1041f,1043s,1045v,1046v,1047v,1048v,1049v,1050v,1057f,1058f,1059v,1061v,1062v,1063f,1064v,1065f,1066f,1067f,1068v,1069f,1070f,1071f,1073v,1074v,1075v,1076v,1077v,1078v,1087v,1094v,1095b,1098b,1099b,1100s,1103f,1104f,1105f,1106f,1107f,1124s,1125v,1126s,1127v,1128s,1129v,1132v,1135s,1136s,1137v,1138v,1144f,1145f,1146f,1148v,1149v,1150f,1151f,1152v';
+const REG_N='1:Artboard,2:Node,3:Shape,4:Ellipse,5:StraightVertex,6:CubicDetachedVertex,7:Rectangle,8:Triangle,16:PointsPath,17:RadialGradient,18:SolidColor,19:GradientStop,20:Fill,22:LinearGradient,23:Backboard,24:Stroke,25:KeyedObject,26:KeyedProperty,27:Animation,28:CubicEaseInterpolator,30:KeyFrameDouble,31:LinearAnimation,34:CubicAsymmetricVertex,35:CubicMirroredVertex,37:KeyFrameColor,40:Bone,41:RootBone,42:ClippingShape,43:Skin,44:Tendon,45:Weight,46:CubicWeight,47:TrimPath,48:DrawTarget,49:DrawRules,50:KeyFrameId,51:Polygon,52:Star,53:StateMachine,56:StateMachineNumber,57:StateMachineLayer,58:StateMachineTrigger,59:StateMachineBool,61:AnimationState,62:AnyState,63:EntryState,64:ExitState,65:StateTransition,68:TransitionTriggerCondition,70:TransitionNumberCondition,71:TransitionBoolCondition,73:BlendStateDirect,75:BlendAnimation1D,76:BlendState1DInput,77:BlendAnimationDirect,78:BlendStateTransition,81:IKConstraint,82:DistanceConstraint,83:TransformConstraint,84:KeyFrameBool,87:TranslationConstraint,88:ScaleConstraint,89:RotationConstraint,92:NestedArtboard,95:NestedStateMachine,96:NestedSimpleAnimation,98:NestedRemapAnimation,100:Image,102:Folder,105:ImageAsset,106:FileAssetContents,108:MeshVertex,109:Mesh,110:ScriptedTransition,111:ContourMeshVertex,112:ForcedEdge,113:PaintImage,114:StateMachineListenerSingle,115:ListenerTriggerChange,117:ListenerBoolChange,118:ListenerNumberChange,119:LayeredAsset,120:LayerImageAsset,122:NestedTrigger,123:NestedBool,124:NestedNumber,126:ListenerAlignTarget,127:CustomPropertyNumber,128:Event,129:CustomPropertyBoolean,130:CustomPropertyString,131:OpenUrlEvent,132:SVGAsset,133:LottieAsset,134:Text,135:TextValueRun,136:BitmapCache,137:TextStylePaint,138:CubicValueInterpolator,140:RulerGuide,141:FontAsset,142:KeyFrameString,143:AnimationFolder,144:TextStyleAxis,146:ClipboardHeader,147:Solo,148:Joystick,149:StateMachineInputFolder,150:StateMachineListenerFolder,151:StateMachineComponentFolder,152:Space,153:SelectionStyle,154:LayerMask,155:ListenerInputTypePointerButton,157:StringTemplateArgumentString,158:TextModifierRange,159:TextModifierGroup,162:TextVariationModifier,163:CubicInterpolatorComponent,164:TextStyleFeature,165:FollowPathConstraint,166:Tag,168:ListenerFireEvent,169:StateMachineFireEvent,171:KeyFrameCallback,172:StateMachineComponentNestedArtboard,173:StateMachineNestedInput,174:ElasticInterpolator,176:StringTemplateArgumentNumber,177:DataConverterStringTemplate,178:ViewModelInstanceTextStyle,179:ViewModelPropertyTextStyle,180:LibraryViewModelPropertyTextStyle,195:ScriptInputBytes,196:ScriptRecordList,197:ScriptRecord,198:ScriptExport,199:ScriptInputComponent,201:LibraryFontAsset,202:LibraryImageAsset,203:LibraryAudioAsset,205:ScriptInputVector,206:LibraryBlobAsset,207:TextStyleDecoration,208:ExportProfile,209:ExportProfileAsset,406:AudioAsset,407:AudioEvent,408:RenderPreset,409:LayoutComponent,420:LayoutComponentStyle,421:AudioAssetClip,426:ViewModelInstanceColor,427:ViewModelInstanceListItem,428:ViewModelInstanceValue,429:ViewModelComponent,430:ViewModelProperty,431:ViewModelPropertyNumber,432:ViewModelInstanceEnum,433:ViewModelInstanceString,434:ViewModelPropertyList,435:ViewModel,436:ViewModelPropertyViewModel,437:ViewModelInstance,438:DataEnumCustom,439:ViewModelPropertyEnumCustom,440:ViewModelPropertyColor,441:ViewModelInstanceList,442:ViewModelInstanceNumber,443:ViewModelPropertyString,444:ViewModelInstanceViewModel,445:DataEnumValue,446:DataBind,447:DataBindContext,448:ViewModelPropertyBoolean,449:ViewModelInstanceBoolean,450:KeyFrameUint,451:NestedArtboardLeaf,452:NestedArtboardLayout,471:BindablePropertyString,472:BindablePropertyBoolean,473:BindablePropertyNumber,474:BindablePropertyEnum,475:BindablePropertyColor,479:TransitionPropertyViewModelComparator,481:TransitionValueBooleanComparator,482:TransitionViewModelCondition,483:TransitionValueColorComparator,484:TransitionValueNumberComparator,485:TransitionValueEnumComparator,486:TransitionValueStringComparator,487:ListenerViewModelChange,489:DataConverterRounder,490:DataConverterToString,491:NSlicerTileMode,493:NSlicer,494:AxisY,495:AxisX,496:TransitionPropertyArtboardComparator,497:TransitionArtboardCondition,498:DataConverterGroupItem,499:DataConverterGroup,500:DataConverterOperationValue,501:ViewModelInstanceTrigger,502:ViewModelPropertyTrigger,503:BindablePropertyTrigger,504:DataConverterTrigger,505:TransitionValueTriggerComparator,506:DashPath,507:Dash,508:NSlicedNode,509:ViewModelPropertyEnum,510:DataEnum,511:ViewModelPropertyEnumSystem,512:DataEnumSystem,513:ForegroundLayoutDrawable,514:DataConverterSystemDegsToRads,515:DataConverterSystemNormalizer,516:DataConverterOperation,517:DataConverterOperationViewModel,519:DataConverterRangeMapper,521:ScrollConstraint,522:ScrollBarConstraint,524:ClampedScrollPhysics,525:ElasticScrollPhysics,526:DataConverterEnumToUint,528:BlendState1DViewModel,529:ScriptAsset,530:DataConverterStringPad,531:DataConverterStringRemoveZeros,532:DataConverterStringTrim,533:Feather,534:DataConverterInterpolator,535:DataConverterBooleanNegate,536:DataConverterFormula,537:FormulaToken,538:FormulaTokenArgumentSeparator,539:FormulaTokenParenthesis,540:FormulaTokenParenthesisClose,541:FormulaTokenOperation,542:FormulaTokenFunction,543:FormulaTokenValue,544:FormulaTokenParenthesisOpen,545:FormulaTokenInput,547:TextFollowPathModifier,548:CustomPropertyGroup,549:LibraryArtboard,552:LibraryStateMachine,557:LibraryLinearAnimation,558:LibraryAsset,559:ArtboardComponentList,561:LibraryDataEnumValue,562:LibraryDataEnum,564:ViewModelPropertySymbolListIndex,566:ViewModelInstanceSymbolListIndex,567:BindablePropertyInteger,568:DataConverterNumberToList,569:TextInput,571:TextInputCursor,572:TextInputText,573:TextStyle,574:TextInputSelection,575:TextInputSelectedText,576:LibraryViewModelPropertyViewModel,577:LibraryViewModel,578:LibraryViewModelPropertyNumber,579:LibraryViewModelPropertyTrigger,580:LibraryViewModelPropertyEnum,581:LibraryViewModelPropertyString,582:LibraryViewModelPropertyColor,583:LibraryViewModelPropertyBoolean,584:ViewModelPropertyAsset,585:ViewModelPropertyAssetImage,586:ViewModelInstanceAsset,587:ViewModelInstanceAssetImage,588:BindablePropertyAsset,589:LibraryVersionDefault,590:BindablePropertyList,591:DataConverterListToLength,592:CustomPropertyColor,593:TransitionSelfComparator,595:DataFolder,597:BindablePropertyArtboard,598:ViewModelPropertyArtboard,599:ViewModelInstanceArtboard,601:TransitionValueIdComparator,602:TransitionValueAssetComparator,603:ScriptedDrawable,605:ComponentAsset,606:ArtboardComponentListOverride,607:LibraryViewModelPropertySymbolListIndex,608:LibraryViewModelPropertyAssetImage,609:LibraryViewModelPropertyList,610:LibraryViewModelPropertyArtboard,611:ScriptInputNumber,612:ScriptInputViewModelProperty,613:CustomPropertyTrigger,614:StateMachineFireTrigger,616:CustomPropertyEnum,617:DataConverterToNumber,618:ScriptInputTrigger,619:ListPath,621:ScriptInputArtboard,622:AssetGroup,623:ComponentGroup,624:DataGroup,625:ListFollowPathConstraint,626:ScriptInputColor,627:ScriptInputString,628:LibraryViewModelPropertyEnumSystem,629:ScriptedDataConverter,630:TransitionValueArtboardComparator,631:ScriptInputBoolean,632:CodeFile,633:CodeComponent,634:LocalCursor,635:CodeLine,636:CodePoint,637:ScriptedLayout,639:LibraryCodeFile,640:ScriptedPathEffect,641:CodeDiff,642:ManifestAsset,643:DataBindPath,644:TargetEffect,645:GroupEffect,646:ScriptedListenerAction,647:ScriptedTransitionCondition,648:ArtboardListMapRule,649:BlobAsset,650:LibraryEvent,651:ProfilerAsset,652:FocusActionTarget,653:FocusData,654:StateMachineListener,658:ListenerInputType,659:ListenerInputTypeEvent,660:ListenerInputTypeViewModel,661:CodeRun,662:BindablePropertyViewModel,663:UserInput,664:KeyboardInput,665:ListenerInputTypeKeyboard,666:ListenerInputTypeText,667:TransitionPropertyComponentComparator,668:SemanticData,669:ListenerInputTypeSemantic,670:SemanticInput,672:FocusActionTraversal,970:ShaderAsset,972:ScriptedInterpolator,973:ListenerInputTypeGamepad,974:GamepadInput,1034:ViewModelPropertyAssetFont,1035:ViewModelInstanceAssetFont,1036:LibraryViewModelPropertyAssetFont,1037:FocusActionClear,1038:TransitionFocusCondition,1039:ComponentOrigin,1040:Guide,1041:GuideComponentInstance,1042:TextBlobAsset,1043:ViewModelPropertyAssetBlob,1044:ViewModelInstanceAssetBlob,1045:LibraryViewModelPropertyAssetBlob,1057:LayoutNodeStyle,1058:GridTrack,1066:LayoutParticipant,1067:KeyFrameInt,1068:GridItemPlacement,1069:TextStyleBackground,1070:GuideComponent,1071:ScriptModuleAsset,1087:BrushSpine,1088:MarkupFragment,1089:AngularGradient,1101:TextStyleGlobal';
+const REG_C='1,2,3,4,5,6,7,8,16,17,18,19,20,22,24,34,35,40,41,42,43,44,45,46,47,48,49,51,52,81,82,83,87,88,89,92,95,96,98,100,108,109,110,111,112,113,122,123,124,127,128,129,130,131,134,135,136,137,140,144,147,148,154,158,159,162,163,164,165,178,195,196,197,198,199,205,207,407,409,420,426,428,432,433,437,441,442,444,449,451,452,491,493,494,495,501,506,507,508,513,521,522,524,525,533,547,548,559,566,569,571,572,573,574,575,586,587,592,599,603,606,611,612,613,616,618,619,621,625,626,627,631,637,640,644,645,648,653,668,1035,1039,1040,1041,1044,1057,1058,1066,1068,1069,1087,1089,1101';
+
+{
+const $ = s => document.querySelector(s);
+const N = 10, KEY = 'rive-xmas-editor-v1';
+const mins = [15, 25, 30, 20, 30, 25, 25, 45, 25, 40];
+const titles = ['準備','シェイプと色','ペンと頂点','グラデーション','グループと相対座標','ストロークとフェザー','クリッピング','キーフレームとステートマシン','パスのトリム','複数レイヤーとループ'];
+
+/* ---------- registry ---------- */
+const PCODE = {}; for (const t of REG_P.split(',')) PCODE[+t.slice(0, -1)] = t.slice(-1);
+const TNAME = {}; for (const t of REG_N.split(',')) { const [k, n] = t.split(':'); TNAME[+k] = n; }
+const COMP = new Set(REG_C.split(',').map(Number));
+const CONTAINER = new Set(['Artboard','Node','Shape','Solo','Fill','Stroke','LinearGradient','RadialGradient','AngularGradient','PointsPath','GroupEffect','LayoutComponent','Text','Image','NestedArtboard','Bone','RootBone','DashPath','TextStylePaint']);
+
+/* ---------- .riv parser ---------- */
+function parseRiv(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf); let p = 0;
+  const vu = () => { let r = 0, s = 0, b; do { if (p >= u8.length) throw new Error('ファイルが途中で終わっています'); b = u8[p++]; r += (b & 127) * 2 ** s; s += 7; } while (b & 128); return r; };
+  if (u8.length < 8 || String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'RIVE') throw new Error('.riv ファイルではありません（ヘッダーが RIVE ではありません）');
+  p = 4;
+  const major = vu(), minor = vu(); vu();
+  const toc = []; for (let k = vu(); k !== 0; k = vu()) toc.push(k);
+  const tcode = {}; let word = 0, bit = 8;
+  for (const k of toc) { if (bit === 8) { word = dv.getUint32(p, true); p += 4; bit = 0; } tcode[k] = 'vsfc'[(word >>> bit) & 3]; bit += 2; }
+  const objs = []; let partial = null;
+  const td = new TextDecoder();
+  try {
+    while (p < u8.length) {
+      const type = vu(), props = {};
+      for (;;) {
+        const k = vu(); if (k === 0) break;
+        const c = PCODE[k] || tcode[k];
+        if (!c) throw new Error('不明なプロパティ ' + k);
+        if (c === 'v') props[k] = vu();
+        else if (c === 'f') { props[k] = dv.getFloat32(p, true); p += 4; }
+        else if (c === 'c') { props[k] = dv.getUint32(p, true); p += 4; }
+        else if (c === 'b') { props[k] = u8[p++] === 1; }
+        else { const n = vu(); props[k] = k === 4 ? td.decode(u8.subarray(p, p + n)) : n; p += n; }
+        if (p > u8.length) throw new Error('プロパティが範囲外です');
+      }
+      objs.push({ type, name: TNAME[type] || ('#' + type), props });
+    }
+  } catch (e) { partial = e instanceof RangeError ? 'ファイルが途中で終わっています' : e.message; }
+  return { major, minor, objs, partial };
+}
+
+/* group objects by artboard; keep two candidate index schemes for component references */
+function model(file) {
+  const boards = []; let ab = null, anim = null, ko = null, kp = null, sm = null, layer = null;
+  for (const o of file.objs) {
+    const n = o.name;
+    if (n === 'Artboard') { ab = { o, compsA: [o], compsB: [o], anims: [], sms: [] }; boards.push(ab); anim = sm = null; continue; }
+    if (!ab) continue;
+    if (n === 'LinearAnimation') { anim = { o, keyed: [] }; ab.anims.push(anim); sm = null; continue; }
+    if (n === 'KeyedObject' && anim) { ko = { id: o.props[51], props: [] }; anim.keyed.push(ko); continue; }
+    if (n === 'KeyedProperty' && ko) { kp = { key: o.props[53], frames: [] }; ko.props.push(kp); continue; }
+    if (/^KeyFrame/.test(n) && kp) { kp.frames.push(o); continue; }
+    if (n === 'StateMachine') { sm = { o, layers: [] }; ab.sms.push(sm); anim = null; continue; }
+    if (n === 'StateMachineLayer' && sm) { layer = { o, states: [] }; sm.layers.push(layer); continue; }
+    if (/State$/.test(n) && sm && layer) { layer.states.push(o); continue; }
+    if (anim || sm) continue;
+    ab.compsB.push(o);
+    if (COMP.has(o.type)) ab.compsA.push(o);
+  }
+  return boards;
+}
+function score(list) {
+  let good = 0;
+  list.forEach((o, i) => { if (i > 0) { const pi = o.props[5] ?? 0; if (pi < i && CONTAINER.has(list[pi]?.name)) good++; } });
+  return good / Math.max(1, list.length - 1);
+}
+
+function api(file) {
+  const boards = model(file);
+  const ab = boards.find(b => b.o.props[4] === 'Christmas Tree') || boards[0];
+  if (!ab) throw new Error('ファイルにアートボードがありません');
+  const C = score(ab.compsA) >= score(ab.compsB) ? ab.compsA : ab.compsB;
+  C.forEach(o => { o.kids = []; o.parent = null; });
+  C.forEach((o, i) => { if (i > 0) { const pa = C[o.props[5] ?? 0]; if (pa && pa !== o) { o.parent = pa; pa.kids.push(o); } } });
+  const P = (o, k, d = 0) => o && o.props[k] !== undefined ? o.props[k] : d;
+  const all = t => C.filter(o => o.name === t);
+  const kids = (o, t) => o ? o.kids.filter(k => !t || k.name === t) : [];
+  const desc = (o, t) => { const r = []; const w = x => x.kids.forEach(k => { if (!t || k.name === t) r.push(k); w(k); }); if (o) w(o); return r; };
+  const contains = (a, b) => { if (!a || !b) return false; for (let x = b.parent; x; x = x.parent) if (x === a) return true; return false; };
+  const keyedOn = (o, key) => !!o && ab.anims.some(a => a.keyed.some(k => C[k.id] === o && k.props.some(p => p.key === key)));
+  return { ab, C, P, all, kids, desc, contains, keyedOn, anims: ab.anims.map(a => a.o), sms: ab.sms };
+}
+
+/* ---------- checks ---------- */
+const shapesWith = (m, t) => m.all('Shape').filter(s => m.kids(s, t).length);
+const rings = m => m.all('Shape').filter(s => m.kids(s, 'Ellipse').length && m.kids(s, 'Stroke').length >= 2);
+const tree = m => m.all('Node').find(n => m.desc(n, 'PointsPath').length >= 3);
+const star5 = m => { const l = m.all('Star').filter(s => m.P(s, 125, 5) === 5), t = tree(m); return l.find(s => m.contains(t, s)) || l[0]; };
+const bgFill = m => m.kids(m.C[0], 'Fill')[0];
+const near = (a, b, t = 1.5) => Math.abs(a - b) <= t;
+
+const checks = [
+  [ // 0
+    ['Christmas Tree という名前のアートボードがある', m => m.ab.o.props[4] === 'Christmas Tree'],
+    ['アートボードが幅 500、高さ 600', m => near(m.P(m.ab.o, 7), 500, .5) && near(m.P(m.ab.o, 8), 600, .5)],
+  ],
+  [ // 1
+    ['アートボードに背景の Fill がある', m => !!bgFill(m)],
+    ['長方形（幹）がある', m => shapesWith(m, 'Rectangle').some(s => m.kids(s, 'Fill').length)],
+    ['幅 300 以上で横長の楕円（雪原）がある', m => m.all('Ellipse').some(e => m.P(e, 20) >= 300 && m.P(e, 20) > m.P(e, 21) && m.kids(e.parent, 'Fill').length)],
+    ['星形が 4 つ以上ある（背景の星）', m => m.all('Star').length >= 4],
+    ['背景の星形が 4 つとも Points 4、Inner radius 35% になっている', m => m.all('Star').filter(s => m.P(s, 125, 5) === 4 && near(m.P(s, 127, .5), .35, .02)).length >= 4],
+    ['BgStar 1（60, 70）、BgStar 4（400, 170）、BgStar 7（80, 440）の位置に星形がある', m => [[60, 70], [400, 170], [80, 440]].every(([x, y]) => shapesWith(m, 'Star').some(s => near(m.P(s, 13), x) && near(m.P(s, 14), y)))],
+  ],
+  [ // 2
+    ['ペンのパスが 3 本以上ある', m => m.all('PointsPath').length >= 3],
+    ['すべてのパスが閉じている', m => m.all('PointsPath').every(p => m.P(p, 32, false) === true)],
+    ['すべてのパスに頂点が 3 つ以上ある', m => m.all('PointsPath').every(p => p.kids.filter(k => /Vertex$/.test(k.name)).length >= 3)],
+    ['頂点に角丸を使っている（Corner が 0 より大きい）', m => m.all('StraightVertex').some(v => m.P(v, 26) > 0)],
+  ],
+  [ // 3
+    ['アートボードの背景が Radial グラデーション', m => m.kids(bgFill(m), 'RadialGradient').length > 0],
+    ['Linear グラデーションが 3 つ以上ある（枝葉）', m => m.all('LinearGradient').length >= 3],
+    ['どのグラデーションにもカラーストップが 2 つ以上あり、位置が異なる', m => [...m.all('LinearGradient'), ...m.all('RadialGradient')].every(g => { const s = m.kids(g, 'GradientStop'); return s.length >= 2 && new Set(s.map(x => m.P(x, 39).toFixed(3))).size >= 2; })],
+  ],
+  [ // 4
+    ['枝葉のパス 3 本を含むグループ（Tree）がある', m => !!tree(m)],
+    ['Tree グループの位置が (250, 505)', m => near(m.P(tree(m), 13), 250) && near(m.P(tree(m), 14), 505)],
+    ['幹も Tree グループの中にある', m => shapesWith(m, 'Rectangle').some(s => m.kids(s, 'Fill').length && m.contains(tree(m), s))],
+    ['Tree の中に五芒星がある', m => m.contains(tree(m), star5(m))],
+    ['オーナメント 10 個以上が同じグループに入っている', m => m.all('Node').some(n => n !== tree(m) && m.kids(n, 'Shape').filter(s => m.kids(s, 'Ellipse').length).length >= 10)],
+  ],
+  [ // 5
+    ['光の輪が 3 つ以上ある：楕円にストローク 2 本', m => rings(m).length >= 3],
+    ['輪のストロークにフェザー（Feather）がある', m => m.all('Feather').some(f => f.parent?.name === 'Stroke')],
+    ['輪が回転している', m => rings(m).some(r => Math.abs(m.P(r, 15)) > .01 || Math.abs(m.P(r.parent, 15)) > .01)],
+    ['五芒星にストロークがある', m => !!star5(m) && m.kids(star5(m).parent, 'Stroke').length > 0],
+    ['外側が完全に透明な Radial グラデーションがある（星の光）', m => m.all('RadialGradient').some(g => m.kids(g, 'GradientStop').some(s => (m.P(s, 38) >>> 24) < 16))],
+    ['フェザー付きの Fill がある（雪原の柔らかい縁）', m => m.all('Feather').some(f => f.parent?.name === 'Fill')],
+  ],
+  [ // 6
+    ['クリッピング（Clip）が 3 つ以上ある', m => m.all('ClippingShape').length >= 3],
+    ['どのクリッピングもシェイプかグループを参照している', m => m.all('ClippingShape').every(c => /^(Shape|Node)$/.test(m.C[m.P(c, 92, -1)]?.name || ''))],
+    ['輪がそれぞれ 2 つずつある（輪のシェイプが 6 つ以上）', m => rings(m).length >= 6],
+  ],
+  [ // 7
+    ['120 フレーム以上のタイムラインがある', m => m.anims.some(a => m.P(a, 57, 60) >= 120)],
+    ['Tree の不透明度にキーフレームがある', m => m.keyedOn(tree(m), 18)],
+    ['五芒星のグループの Scale X と Scale Y の両方にキーフレームがある', m => { const g = star5(m)?.parent?.parent; return m.keyedOn(g, 16) && m.keyedOn(g, 17); }],
+    ['Cubic イージングを使っている', m => m.ab.anims.some(a => a.keyed.some(k => k.props.some(p => p.frames.some(f => m.P(f, 68, 1) === 2))))],
+    ['ステートマシンにアニメーションを再生するステートがある', m => m.sms.some(s => s.layers.some(l => l.states.some(st => st.name === 'AnimationState')))],
+  ],
+  [ // 8
+    ['パスのトリム（Trim Effect）がある', m => m.all('TrimPath').length >= 1],
+    ['トリムを含む Effect Group が 3 つ以上ある', m => m.all('GroupEffect').filter(g => m.kids(g, 'TrimPath').length).length >= 3],
+    ['トリムが輪に適用されている（参照が 6 か所以上）', m => m.all('TargetEffect').length >= 6],
+    ['トリムの End にキーフレームがある', m => m.all('TrimPath').some(t => m.keyedOn(t, 115))],
+  ],
+  [ // 9
+    ['ステートマシンにレイヤーが 2 つ以上ある', m => m.sms.some(s => s.layers.length >= 2)],
+    ['Loop 再生のタイムラインがある', m => m.anims.some(a => m.P(a, 59) === 1)],
+    ['トリムの Offset にキーフレームがある（光の粒の周回）', m => m.all('TrimPath').some(t => m.keyedOn(t, 116))],
+    ['Effect Group が 6 つ以上ある（出現用 3 つ + 光の粒用 3 つ）', m => m.all('GroupEffect').length >= 6],
+    ['2 つのレイヤーが別々のタイムラインを再生している', m => m.sms.some(s => { const ids = s.layers.flatMap(l => l.states.filter(st => st.name === 'AnimationState').map(st => m.P(st, 149, -1))); return new Set(ids).size >= 2; })],
+  ],
+];
+
+/* ---------- state ---------- */
+let state = { done: Array(N).fill(false) };
+const hot = window.claude?.hot;
+const fix = a => (Array.isArray(a) ? a : []).slice(0, N).concat(Array(N).fill(false)).slice(0, N).map(Boolean);
+function load(d) {
+  if (d && Array.isArray(d.done)) { state.done = fix(d.done); return; }
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) state.done = fix(s.done); } catch (e) {}
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+hot?.snapshot(() => state);
+const unlocked = i => i === 0 || state.done[i - 1];
+const firstOpen = () => { const i = state.done.findIndex(d => !d); return i < 0 ? N - 1 : i; };
+
+/* ---------- UI ---------- */
+const track = $('#track');
+function drawTrack(cur) {
+  track.innerHTML = titles.map((t, i) => {
+    const cls = [i === cur ? 'cur' : '', state.done[i] ? 'done' : '', unlocked(i) ? '' : 'locked'].join(' ');
+    return `<li><a href="#lesson-${i}" class="${cls}" ${i === cur ? 'aria-current="step"' : ''}><img src="shots/L0${i}.png" alt=""><span>レッスン ${i} · ${t}${unlocked(i) ? '' : '（未解放）'}<small>約${mins[i]}分</small></span></a></li>`;
+  }).join('');
+  const n = state.done.filter(Boolean).length;
+  $('#meterFill').style.width = (n / N * 100) + '%';
+  $('#meterLbl').textContent = `合格 ${n} / ${N} レッスン`;
+  $('#graduate').hidden = n < N;
+}
+
+function pass(i, box) {
+  state.done[i] = true; save(); drawTrack(i);
+  box.querySelector('.next').hidden = false;
+}
+
+function setupLesson(sec) {
+  const i = +sec.dataset.i;
+  const box = $('#checkTpl').content.firstElementChild.cloneNode(true);
+  sec.appendChild(box);
+  const file = box.querySelector('input[type=file]'), res = box.querySelector('.res'), verdict = box.querySelector('.verdict'), next = box.querySelector('.next');
+  const manual = box.querySelector('.manual'), mchk = box.querySelector('.mchk'), found = box.querySelector('.found');
+  file.id = `riv-${i}`; box.querySelector('label').htmlFor = file.id; mchk.id = `manual-${i}`;
+  if (i < N - 1) next.addEventListener('click', () => { location.hash = `lesson-${i + 1}`; });
+  else { next.textContent = '修了ページを見る →'; next.addEventListener('click', () => $('#graduate').scrollIntoView({ behavior: 'smooth' })); }
+  mchk.addEventListener('change', () => { if (mchk.checked) { verdict.className = 'verdict y'; verdict.textContent = 'スクリーンショットとの目視確認で合格にしました。'; pass(i, box); } });
+
+  const row = (msg, ok) => { const li = document.createElement('li'); li.className = ok ? 'y' : 'n'; li.textContent = msg; res.appendChild(li); };
+  box.querySelector('.run').addEventListener('click', async () => {
+    res.innerHTML = ''; verdict.textContent = ''; manual.hidden = true; found.hidden = true;
+    const f = file.files[0];
+    if (!f) { row('.riv ファイルがまだ選択されていません', false); verdict.className = 'verdict n'; verdict.textContent = '先にエディターでこのレッスンの .riv を書き出してください。'; return; }
+    let rf, m = null;
+    try { rf = parseRiv(await f.arrayBuffer()); }
+    catch (e) { row(e.message, false); verdict.className = 'verdict n'; verdict.textContent = '使用できる .riv ファイルではありません。'; return; }
+    row(`${f.name} を読み込みました（フォーマットバージョン ${rf.major}.${rf.minor}、オブジェクト ${rf.objs.length} 個）`, true);
+    try { m = api(rf); } catch (e) { row(e.message, false); }
+    if (rf.partial) row(`ファイルの後半を読み取れませんでした：${rf.partial}`, false);
+    let ok = 0;
+    for (const [msg, fn] of checks[i]) { let r = false; try { r = !!(m && fn(m)); } catch (e) {} if (r) ok++; row(msg, r); }
+    const all = ok === checks[i].length;
+    if (m) {
+      const cnt = {}; m.C.forEach(o => cnt[o.name] = (cnt[o.name] || 0) + 1);
+      found.querySelector('.stats').textContent = Object.entries(cnt).map(([k, v]) => `${k} × ${v}`).join('、') + `；タイムライン ${m.anims.length} 個、ステートマシン ${m.sms.length} 個`;
+      found.hidden = false;
+    }
+    verdict.className = 'verdict ' + (all ? 'y' : 'n');
+    verdict.textContent = all ? (i < N - 1 ? '合格です。次のレッスンが解放されました。' : '最後のレッスンに合格しました。クリスマスツリーの完成です。') : `あと ${checks[i].length - ok} 項目が不合格です。直してから書き出し直し、もう一度チェックしてください。`;
+    if (all) pass(i, box);
+    else if (rf.partial || !m) { manual.hidden = false; mchk.checked = false; }
+    next.hidden = !state.done[i];
+  });
+  next.hidden = !state.done[i];
+}
+
+function show() {
+  const mm = /^#lesson-(\d)$/.exec(location.hash);
+  const i = mm ? +mm[1] : firstOpen();
+  document.querySelectorAll('.lesson').forEach(s => s.classList.toggle('on', +s.dataset.i === i));
+  const sec = document.querySelector(`.lesson[data-i="${i}"]`);
+  const parts = [sec.querySelector('.body'), sec.querySelector('.check')];
+  let lock = sec.querySelector('.lockmsg');
+  if (!unlocked(i)) {
+    parts.forEach(c => c && (c.hidden = true));
+    if (!lock) { lock = document.createElement('div'); lock.className = 'lockmsg'; lock.innerHTML = '<h2></h2><p></p><button></button>'; sec.appendChild(lock); }
+    lock.hidden = false;
+    lock.querySelector('h2').textContent = `レッスン ${i} はまだ解放されていません`;
+    lock.querySelector('p').textContent = `レッスン ${i - 1} のチェックに合格すると、このレッスンが開きます。どのレッスンも前のレッスンのファイルに続けて作業します。`;
+    lock.querySelector('button').textContent = `レッスン ${firstOpen()} に戻る`;
+    lock.querySelector('button').onclick = () => { location.hash = `lesson-${firstOpen()}`; };
+  } else {
+    parts.forEach(c => c && (c.hidden = false));
+    if (lock) lock.hidden = true;
+  }
+  drawTrack(i);
+  if (mm) document.getElementById('lessons').scrollIntoView({ block: 'start' });
+}
+
+function start(d) {
+  load(d);
+  document.querySelectorAll('.lesson').forEach(setupLesson);
+  $('#go').addEventListener('click', () => { location.hash = `lesson-${firstOpen()}`; show(); });
+  addEventListener('hashchange', show);
+  show();
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? null);
+}
+</script>
+<script>
+/* Hero animation: the finished tree's .riv, embedded so the page also works from file:// */
+window.heroPlay = () => {
+  const stage = document.querySelector('.stage'), cv = document.getElementById('heroCv'), btn = document.getElementById('replay');
+  if (!window.rive || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const bin = atob(HERO_RIV), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  const opts = { buffer: buf.buffer, canvas: cv, stateMachines: 'State Machine 1', autoplay: true };
+  try {
+    const r = new rive.Rive({ ...opts, onLoad: () => { r.resizeDrawingSurfaceToCanvas(); stage.classList.add('live'); btn.hidden = false; } });
+    btn.addEventListener('click', () => r.reset({ stateMachines: 'State Machine 1', autoplay: true }));
+    addEventListener('resize', () => r.resizeDrawingSurfaceToCanvas());
+  } catch (e) {}
+};
+const HERO_RIV = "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";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas-single@2.59.0/rive.js" async onload="heroPlay()"></script>
+</body>
+</html>
